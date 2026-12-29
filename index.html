@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>대장장이 용사</title>
-<meta name="claude:search" content="대장장이 용사는 사냥으로 레벨을 올리고, 광산에서 광석을 캐서 직접 제련하고 망치질로 무기를 강화하는 한국어 롤플레잉 게임입니다. 마을에서 시작해 광산 입구와 사냥터 문으로 걸어 들어가며, 화면을 누르거나 방향키로 움직이면 자동으로 공격하고 채굴합니다. 제련과 강화는 타이밍을 맞추는 미니게임으로 진행되고, 레벨이 오르면 기사로 승급합니다. 광부 레벨은 따로 오르며, 너무 높은 레벨의 광물을 두드리면 깎입니다. 마을 주민이 사냥과 채굴 의뢰를 주고 보상을 줍니다. 진행 상황을 코드로 복사해 다른 기기에서 이어 할 수 있습니다. RPG, 채굴 게임, 강화 게임.">
+<meta name="claude:search" content="대장장이 용사는 사냥으로 레벨을 올리고, 광산에서 광석을 캐서 직접 제련하고 망치질로 무기와 갑옷, 방패를 만들고 강화하는 한국어 롤플레잉 게임입니다. 마을에서 시작해 광산 입구와 사냥터 문으로 걸어 들어가며, 화면을 누르거나 방향키로 움직이면 자동으로 공격하고 채굴합니다. 제련과 강화는 타이밍을 맞추는 미니게임으로 진행되고, 레벨이 오르면 기사로 승급합니다. 광부 레벨은 따로 오르며, 너무 높은 레벨의 광물을 두드리면 깎입니다. 마을 주민이 사냥과 채굴 의뢰를 주고 보상을 줍니다. 진행 상황을 코드로 복사해 다른 기기에서 이어 할 수 있습니다. RPG, 채굴 게임, 강화 게임.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#15131c;color:#f3efe6;
@@ -92,7 +92,7 @@ button:disabled{opacity:.4;cursor:default}
     <li><b>⚔️ 사냥터</b> — 몬스터를 잡아 레벨을 올리고 골드를 모으세요.</li>
     <li><b>⛏️ 광산</b> — 광석을 캐면 광부 레벨(최고 99)이 따로 오릅니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 광부 레벨이 깎입니다!</li>
     <li><b>⚜️ 승급</b> — 레벨은 99까지 있고, 5·15·30·50·75·99에 승급하며 더 강해집니다.</li>
-    <li><b>🔥 대장간</b> — 광석을 직접 녹여 주괴를 만들고, 망치질로 무기를 강화하세요. 손이 정확할수록 결과가 좋아집니다!</li>
+    <li><b>🔥 대장간</b> — 광석을 직접 녹여 주괴를 만들고, 망치질로 무기·갑옷·방패를 만들고 강화하세요. 손이 정확할수록 결과가 좋아집니다!</li>
   </ul>
   <button id="go">모험 시작</button>
 </div></div>
@@ -121,7 +121,7 @@ const ORE_HP=[3,6,12,20,30,42,56,72,90,110];
 const ORE_LV=[1,11,21,31,41,51,61,71,81,91],ORE_XP=[14,60,130,215,310,420,540,670,810,980],RISK=2; // 광부 레벨보다 RISK 이상 높으면 위험
 const mNeed=()=>Math.round(12*Math.pow(S.mlv,1.5)*slow(S.mlv));
 const risky=t=>ORE_LV[t]-S.mlv>=RISK;
-const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false,
+const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false,arm:0,shd:0,
  qs0:0,qt0:0,qn0:0,qp0:0,qc0:0, qs1:0,qt1:0,qn1:0,qp1:0,qc1:0, qs2:0,qt2:0,qn2:0,qp2:0,qc2:0};
 
 const maxHp=()=>50+20*S.lvl;
@@ -137,6 +137,13 @@ const wName=l=>(l<=0?'나무':ORES[wTier(l)].n)+' 검';
 const wColor=l=>l<=0?'#b98a52':ORES[wTier(l)].c;
 const wCost=l=>({tier:Math.min(LAST,Math.floor(l/5)),n:l<50?2+(l%5):6+Math.floor((l-50)/2),gold:Math.round(15*Math.pow(l+1,1.4))});
 const pCost=p=>({tier:Math.min(LAST,p-1),n:p<10?4+Math.floor(p/3):8+(p-10)*2,gold:50*p*p});
+// 갑옷: 받는 피해를 줄인다 / 방패: 공격을 통째로 막을 확률
+const armCut=l=>l/(l+30),shdBlock=l=>.4*l/(l+25);
+const GEAR={arm:{n:'갑옷',e:'🥋',base:3,gold:12,eff:l=>`받는 피해 -${(armCut(l)*100).toFixed(1)}%`,d:'몬스터에게 맞을 때 받는 피해를 줄여 줍니다.'},
+ shd:{n:'방패',e:'🛡️',base:2,gold:12,eff:l=>`막을 확률 ${(shdBlock(l)*100).toFixed(1)}%`,d:'몬스터의 공격을 일정 확률로 완전히 막아 줍니다.'}};
+const gName=(k,l)=>l<=0?`${GEAR[k].n} 없음`:`${ORES[wTier(l)].n} ${GEAR[k].n} +${l}`;
+const gCost=(k,l)=>({tier:Math.min(LAST,Math.floor(l/5)),n:l<50?GEAR[k].base+(l%5):GEAR[k].base+4+Math.floor((l-50)/2),gold:Math.round(GEAR[k].gold*Math.pow(l+1,1.4))});
+const hCost=t=>t==='wpn'?wCost(S.wpn):t==='pick'?pCost(S.pick):gCost(t,S[t]);
 const dot=t=>`<span class="dot" style="background:${ORES[t].c}"></span>`;
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -169,7 +176,7 @@ let npcs=[];
 const HOUSE={fx:.8,fy:.88},TREES=[[.05,.2],[.36,.14],[.66,.16],[.94,.2],[.04,.66],[.96,.64],[.5,.97]];
 const NPCS=[
  {e:'👴',fx:.66,fy:.56,lines:['광석 3개를 녹이면 주괴 1개가 된다네.','불꽃을 초록 구간에 오래 두면 주괴가 2배라네!','곡괭이를 강화해야 깊은 층에 갈 수 있지.','빨간 이름 광물은 조심하게. 광부 레벨이 깎인다네!']},
- {e:'👩‍🌾',fx:.36,fy:.66,lines:['쓰러지기 전에 상점에서 물약을 챙기세요!','남는 광석은 상점에 팔 수 있어요.','마을에서 쉬면 체력이 금방 차요.']},
+ {e:'👩‍🌾',fx:.36,fy:.66,lines:['쓰러지기 전에 상점에서 물약을 챙기세요!','대장간에서 갑옷과 방패를 만들면 덜 다쳐요!','남는 광석은 상점에 팔 수 있어요.','마을에서 쉬면 체력이 금방 차요.']},
  {e:'🧒',fx:.62,fy:.84,lines:['사냥터에 대장 몬스터가 나온대요!','저도 커서 기사가 될 거예요!','레벨 5가 되면 용병으로 승급한대요!']}];
 const POT=30,SELL_O=[2,5,10,18,28,40,55,72,92,115],SELL_I=[8,20,40,70,110,160,220,290,370,460];
 const pp=p=>({x:p.fx*W,y:p.fy<0?H-42:Math.max(118,p.fy*H)});
@@ -349,8 +356,10 @@ function update(dt){
       if(d<(m.boss?240:150))m.aggro=true;else if(d>330)m.aggro=false;
       if(m.aggro){
         if(d>reach-6){m.x+=ex/d*ms*dt;m.y+=ey/d*ms*dt}
-        if(d<reach&&m.cd<=0){m.cd=1;const dmg=Math.max(1,Math.round(m.atk*rnd(.85,1.15)));
-          S.hp-=dmg;P.hurt=.2;P.last=0;fl(P.x,P.y-28,`-${dmg}`,'#ff6b6b');
+        if(d<reach&&m.cd<=0){m.cd=1;P.last=0;
+          if(Math.random()<shdBlock(S.shd)){fl(P.x,P.y-28,'막음!','#9fd8ff');continue}
+          const dmg=Math.max(1,Math.round(m.atk*rnd(.85,1.15)*(1-armCut(S.arm))));
+          S.hp-=dmg;P.hurt=.2;fl(P.x,P.y-28,`-${dmg}`,'#ff6b6b');
           if(S.hp<=0){die();return}}
       }else{
         m.wt-=dt;if(m.wt<=0){m.wt=rnd(1.5,4);m.tx=Math.min(W-30,Math.max(30,m.x+rnd(-90,90)));m.ty=Math.min(H-30,Math.max(34,m.y+rnd(-90,90)))}
@@ -394,6 +403,8 @@ function drawPlayer(){
   if(P.hurt>0)cx.globalAlpha=.55;
   cx.scale(P.face,1);
   cx.fillStyle=RANKS[rank()].c;rr(-9,-3,18,19,6);cx.fill();
+  if(S.arm>0){cx.fillStyle=wColor(S.arm);rr(-9,-3,18,12,5);cx.fill();cx.strokeStyle='rgba(0,0,0,.45)';cx.lineWidth=1.2;cx.stroke();cx.beginPath();cx.moveTo(0,-2);cx.lineTo(0,8);cx.stroke()}
+  if(S.shd>0&&mode!=='mine'){cx.fillStyle=wColor(S.shd);cx.beginPath();cx.moveTo(-17,-3);cx.lineTo(-5,-3);cx.lineTo(-5,6);cx.quadraticCurveTo(-6,12,-11,15);cx.quadraticCurveTo(-16,12,-17,6);cx.closePath();cx.fill();cx.strokeStyle='#2a2030';cx.lineWidth=1.5;cx.stroke()}
   cx.fillStyle='#ffd9b0';cx.beginPath();cx.arc(0,-11,9,0,7);cx.fill();
   cx.fillStyle='#5a3a1e';cx.beginPath();cx.arc(0,-13,9,Math.PI,0);cx.fill();
   cx.fillStyle='#222';cx.fillRect(3,-11,2,3);
@@ -520,7 +531,7 @@ function hud(){
   $('xpb').style.width=(S.exp/nd*100)+'%';$('xpt').textContent=S.lvl>=MAXLV?'최고 레벨':`${S.exp} / ${nd}`;if(S.lvl>=MAXLV)$('xpb').style.width='100%';
   const mn=mode==='mine';$('xl').textContent=mn?`⛏️ 광부 Lv.${S.mlv}`:'경험치';$('xl').style.color=mn?'#ffb35c':'';
   if(mn){$('xpb').style.width=(S.mxp/mNeed()*100)+'%';$('xpt').textContent=S.mlv>=MAXLV?'광부 최고 레벨':`광부 경험치 ${S.mxp} / ${mNeed()}`;if(S.mlv>=MAXLV)$('xpb').style.width='100%'}
-  $('st1').textContent=`🗡️ ${wName(S.wpn)} +${S.wpn} · 공격력 ${atk()}`;
+  $('st1').textContent=`🗡️ ${wName(S.wpn)} +${S.wpn} · 공격력 ${atk()}${S.arm?` · 🥋+${S.arm}`:''}${S.shd?` · 🛡️+${S.shd}`:''}`;
   $('st2').textContent=`💰 ${S.gold}`;
   $('bPot').textContent=`🧪 물약 ${S.potion}`;
   if(mode==='town'){$('zname').textContent=`🏠 마을 · ⛏️ 광부 Lv.${S.mlv}`;$('bag').textContent='주민을 누르면 의뢰를 받습니다. 건물과 입구는 걸어가면 들어갑니다.'}
@@ -577,7 +588,7 @@ function readCode(t){
   }catch(e){return null}
 }
 let pending=null;
-const brief=o=>`캐릭터 Lv.${o.lvl} · 광부 Lv.${o.mlv} · ${wName(o.wpn)} +${o.wpn} · 골드 ${o.gold}`;
+const brief=o=>`캐릭터 Lv.${o.lvl} · 광부 Lv.${o.mlv} · ${wName(o.wpn)} +${o.wpn}${o.arm?' · '+gName('arm',o.arm):''}${o.shd?' · '+gName('shd',o.shd):''} · 골드 ${o.gold}`;
 function openSave(){forgeOpen=true;mg=null;pending=null;save();$('forge').hidden=false;renderSave()}
 function renderSave(){
   $('fp').innerHTML=`<h2>💾 저장 옮기기 <button data-act="close">나가기</button></h2>
@@ -614,7 +625,7 @@ function needLine(c){
 function renderForge(){
   let h=`<h2>🔥 대장간 <button data-act="close">나가기</button></h2>
   <div class="inv">${ORES.map((o,i)=>`<div>${dot(i)}<b>${o.n}</b><br>광석 ${S.ore[i]}<br>주괴 ${S.ingot[i]}</div>`).join('')}</div>
-  <div class="tabs">${[['smelt','제련'],['wpn','무기 강화'],['pick','곡괭이 강화']].map(t=>`<button data-act="tab" data-v="${t[0]}" class="${fTab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`;
+  <div class="tabs">${[['smelt','제련'],['wpn','무기'],['arm','갑옷'],['shd','방패'],['pick','곡괭이']].map(t=>`<button data-act="tab" data-v="${t[0]}" class="${fTab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`;
   if(fTab==='smelt'){
     h+=`<div class="card"><p>광석 3개를 녹여 주괴 1개를 만듭니다. 불 조절을 잘하면 <b style="font-size:13px;color:#ffd86b">완벽한 제련</b>으로 주괴가 2배!</p></div>`;
     let any=false;
@@ -629,6 +640,12 @@ function renderForge(){
     <p>무기 공격력 ${wAtk(S.wpn)} → <b style="font-size:14px;color:#8be28b">${wAtk(S.wpn+1)}</b> (다음: ${wName(S.wpn+1)} +${S.wpn+1})</p>${needLine(c)}
     <p>망치질 3번! 초록 구간에 정확히 맞출수록 좋습니다. 아주 잘 치면 <b style="font-size:13px;color:#ffd86b">대성공(+2단계)</b>, 다 빗나가면 주괴만 잃습니다.</p>
     <div class="btns"><button data-act="hammer" data-v="wpn" ${ok?'':'disabled'}>🔨 강화 시작</button></div></div>`;
+  }else if(GEAR[fTab]){
+    const k=fTab,g=GEAR[k],l=S[k],c=gCost(k,l),ok=S.ingot[c.tier]>=c.n&&S.gold>=c.gold;
+    h+=`<div class="card"><b>${g.e} ${gName(k,l)}</b><p>${g.d}</p>
+    <p>${l?g.eff(l)+' → ':''}<b style="font-size:14px;color:#8be28b">${g.eff(l+1)}</b> (다음: ${gName(k,l+1)})</p>${needLine(c)}
+    <p>망치질 3번! 아주 잘 치면 <b style="font-size:13px;color:#ffd86b">대성공(+2단계)</b>, 다 빗나가면 주괴만 잃습니다.</p>
+    <div class="btns"><button data-act="hammer" data-v="${k}" ${ok?'':'disabled'}>🔨 ${l?'강화 시작':'제작 시작'}</button></div></div>`;
   }else{
     const c=pCost(S.pick),ok=S.ingot[c.tier]>=c.n&&S.gold>=c.gold;
     h+=`<div class="card"><b>⛏️ 곡괭이 ${S.pick}단계</b>
@@ -650,11 +667,11 @@ function startSmelt(t,n){
   b.addEventListener('pointerdown',on);for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,off);
 }
 function startHammer(target){
-  const lvl=target==='wpn'?S.wpn:S.pick*3,c=target==='wpn'?wCost(S.wpn):pCost(S.pick);
+  const lvl=target==='pick'?S.pick*3:S[target],c=hCost(target);
   if(S.ingot[c.tier]<c.n||S.gold<c.gold)return;
   S.ingot[c.tier]-=c.n;S.gold-=c.gold;
   mg={type:'hammer',target,cost:c,pos:0,dir:1,speed:Math.min(190,80+lvl*4),zc:rnd(25,75),hits:[],wait:0};
-  $('fp').innerHTML=`<h2>🔨 ${target==='wpn'?wName(S.wpn)+' 강화':'곡괭이 강화'}</h2>
+  $('fp').innerHTML=`<h2>🔨 ${target==='wpn'?wName(S.wpn)+' 강화':target==='pick'?'곡괭이 강화':GEAR[target].n+(S[target]?' 강화':' 제작')}</h2>
   <div class="card"><p>흰 선이 <b style="font-size:13px;color:#8be28b">초록 구간</b>에 왔을 때 내려치세요. 노란 구간도 괜찮습니다. 총 3번!</p></div>
   <div class="bar h"><div class="z good" id="hg"></div><div class="z" id="hz"></div><div class="mark" id="hm"></div></div>
   <div class="hits" id="hh"></div><div class="msg" id="mm"></div>
@@ -699,6 +716,8 @@ function finishHammer(){
   if(sc<2){S.gold+=c.gold;return result('💥','강화 실패…',`쇳물이 식어 버렸습니다. 주괴는 사라졌지만 골드 ${c.gold}은 돌려받았습니다.`)}
   if(t==='wpn'){const up=sc>=5?2:1;S.wpn+=up;
     result(sc>=5?'🌟':'🗡️',sc>=5?'대성공! +2단계':'강화 성공!',`<b>${wName(S.wpn)} +${S.wpn}</b><br>무기 공격력 ${wAtk(S.wpn)} · 전체 공격력 ${atk()}`)}
+  else if(GEAR[t]){const nw=!S[t];S[t]+=sc>=5?2:1;
+    result(sc>=5?'🌟':GEAR[t].e,sc>=5?'대성공! +2단계':nw?'제작 성공!':'강화 성공!',`<b>${gName(t,S[t])}</b><br>${GEAR[t].eff(S[t])}`)}
   else{S.pick++;let ex='';if(sc>=5){const back=Math.floor(c.n/2);S.ingot[c.tier]+=back;ex=`<br>대성공! 주괴 ${back}개를 돌려받았습니다.`}
     result(sc>=5?'🌟':'⛏️','곡괭이 강화 성공!',`<b>곡괭이 ${S.pick}단계</b>${S.pick<=ORES.length?`<br>이제 광산 ${S.pick}층(${ORES[S.pick-1].n})에 들어갈 수 있습니다.`:''}${ex}`)}
 }

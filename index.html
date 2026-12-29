@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>대장장이 용사</title>
-<meta name="claude:search" content="대장장이 용사는 사냥으로 레벨을 올리고, 광산에서 광석을 캐서 직접 제련하고 망치질로 무기를 강화하는 한국어 롤플레잉 게임입니다. 마을에서 시작해 광산 입구와 사냥터 문으로 걸어 들어가며, 화면을 누르거나 방향키로 움직이면 자동으로 공격하고 채굴합니다. 제련과 강화는 타이밍을 맞추는 미니게임으로 진행되고, 레벨이 오르면 기사로 승급합니다. 광부 레벨은 따로 오르며, 너무 높은 레벨의 광물을 두드리면 깎입니다. 진행 상황을 코드로 복사해 다른 기기에서 이어 할 수 있습니다. RPG, 채굴 게임, 강화 게임.">
+<meta name="claude:search" content="대장장이 용사는 사냥으로 레벨을 올리고, 광산에서 광석을 캐서 직접 제련하고 망치질로 무기를 강화하는 한국어 롤플레잉 게임입니다. 마을에서 시작해 광산 입구와 사냥터 문으로 걸어 들어가며, 화면을 누르거나 방향키로 움직이면 자동으로 공격하고 채굴합니다. 제련과 강화는 타이밍을 맞추는 미니게임으로 진행되고, 레벨이 오르면 기사로 승급합니다. 광부 레벨은 따로 오르며, 너무 높은 레벨의 광물을 두드리면 깎입니다. 마을 주민이 사냥과 채굴 의뢰를 주고 보상을 줍니다. 진행 상황을 코드로 복사해 다른 기기에서 이어 할 수 있습니다. RPG, 채굴 게임, 강화 게임.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#15131c;color:#f3efe6;
@@ -88,6 +88,7 @@ button:disabled{opacity:.4;cursor:default}
   <ul>
     <li><b>움직이기</b> — 화면을 누르거나 방향키(WASD). 가까이 가면 자동으로 공격하고 채굴합니다.</li>
     <li><b>🏠 마을</b> — 모험은 마을에서 시작합니다. 광산 입구, 사냥터 문, 대장간, 상점으로 걸어가면 들어갑니다. 상점에서는 물약을 사고 광석을 팔 수 있습니다.</li>
+    <li><b>📜 의뢰</b> — <b style="color:#ffd86b">!</b> 표시가 있는 주민을 누르면 의뢰를 줍니다. 달성하고 돌아오면 보상을 받습니다.</li>
     <li><b>⚔️ 사냥터</b> — 몬스터를 잡아 레벨을 올리고 골드를 모으세요.</li>
     <li><b>⛏️ 광산</b> — 광석을 캐면 광부 레벨(최고 99)이 따로 오릅니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 광부 레벨이 깎입니다!</li>
     <li><b>⚜️ 승급</b> — 레벨은 99까지 있고, 5·15·30·50·75·99에 승급하며 더 강해집니다.</li>
@@ -120,7 +121,8 @@ const ORE_HP=[3,6,12,20,30,42,56,72,90,110];
 const ORE_LV=[1,11,21,31,41,51,61,71,81,91],ORE_XP=[14,60,130,215,310,420,540,670,810,980],RISK=2; // 광부 레벨보다 RISK 이상 높으면 위험
 const mNeed=()=>Math.round(12*Math.pow(S.mlv,1.5)*slow(S.mlv));
 const risky=t=>ORE_LV[t]-S.mlv>=RISK;
-const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false};
+const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false,
+ qs0:0,qt0:0,qn0:0,qp0:0,qc0:0, qs1:0,qt1:0,qn1:0,qp1:0,qc1:0, qs2:0,qt2:0,qn2:0,qp2:0,qc2:0};
 
 const maxHp=()=>50+20*S.lvl;
 const wAtk=l=>Math.round(3*l+0.35*l*l);
@@ -128,7 +130,7 @@ const RANKS=[{l:1,n:'견습 모험가',c:'#2f5fc4'},{l:5,n:'용병',c:'#2e8b57'}
 const rank=()=>{let r=0;RANKS.forEach((x,i)=>{if(S.lvl>=x.l)r=i});return r};
 const atk=()=>Math.round((5+2*S.lvl+wAtk(S.wpn))*(1+.1*rank()));
 // 성장 속도: 처음엔 2배, 뒤로 갈수록 느려져 99까지 전체 약 10배
-const slow=l=>2+.125*(l-1);
+const slow=l=>2+.14*(l-1); // 의뢰 보상 경험치(약 10%)를 감안한 값
 const need=()=>Math.round(20*Math.pow(S.lvl,1.6)*slow(S.lvl));
 const wTier=l=>l<=0?-1:Math.min(LAST,Math.floor((l-1)/5));
 const wName=l=>(l<=0?'나무':ORES[wTier(l)].n)+' 검';
@@ -189,10 +191,10 @@ function spawnNode(){
   nodes.push({x:p.x,y:p.y,tier,hp:ORE_HP[tier],max:ORE_HP[tier],hit:0,seed:Math.random()*9});
 }
 function setMode(m,from){
-  mode=m;mobs=[];nodes=[];floats=[];timers=[];stageKills=0;P.tx=P.ty=null;P.mark=null;
+  mode=m;mobs=[];nodes=[];floats=[];timers=[];stageKills=0;P.tx=P.ty=null;P.mark=null;P.talk=null;
   if(m==='town'){
     portals=[{fx:.2,fy:.4,to:'mine',l:'⛏️ 광산 입구'},{fx:.8,fy:.4,to:'hunt',l:'⚔️ 사냥터 문'},{fx:.5,fy:.34,to:'forge',l:'🔥 대장간'},{fx:.2,fy:.88,to:'shop',l:'🛒 상점'}];
-    npcs=NPCS.map(n=>({e:n.e,lines:n.lines,li:0,hx:n.fx,hy:n.fy,x:n.fx*W,y:n.fy*H,tx:n.fx*W,ty:n.fy*H,wt:1,near:false}));
+    npcs=NPCS.map((n,i)=>({i,e:n.e,lines:n.lines,li:0,hx:n.fx,hy:n.fy,x:n.fx*W,y:n.fy*H,tx:n.fx*W,ty:n.fy*H,wt:1,near:false}));
     const src=portals.find(p=>p.to===from);
     if(src){const q=pp(src);P.x=q.x;P.y=q.y+64}else{P.x=W/2;P.y=H*.72}
   }else{npcs=[];portals=[{fx:.5,fy:-1,to:'town',l:'🏠 마을로'}];P.x=W/2;P.y=H-140}
@@ -231,6 +233,62 @@ function riskHit(n){
   fl(P.x,P.y-40,'광부 레벨 -1','#ff6b6b',true);
   toast(`⚠️ 무리한 채굴! 광부 레벨이 1 깎였습니다 (현재 Lv.${S.mlv})`);save();return true;
 }
+/* ---------- 의뢰: 0 채굴(할아버지), 1 사냥(농부), 2 대장 사냥(아이) ---------- */
+const QNAME=['할아버지','농부','아이'];
+const qDone=i=>S['qs'+i]===1&&S['qp'+i]>=S['qn'+i];
+function qOffer(i){
+  const c=S['qc'+i];
+  if(i===0){let t=0;for(let f=0;f<=LAST&&f<S.pick;f++)if(!risky(f))t=f;return{t,n:Math.min(30,6+2*c)}}
+  let t=0;STAGES.forEach((x,k)=>{if(S.lvl>=x.req)t=k});
+  return{t,n:i===1?Math.min(30,8+2*c):Math.min(3,1+Math.floor(c/3))};
+}
+function qReward(i,t,n){
+  if(i===0)return{mxp:Math.round(n*ORE_XP[t]*.12),gold:n*SELL_O[t],ingot:2,t};
+  const st=STAGES[t],k=i===1?n:n*8;
+  return{exp:Math.round(k*st.exp*(i===1?.15:.1)),gold:k*st.gold,potion:i===1?1:2};
+}
+const qText=(i,t,n)=>i===0?`${ORES[t].n} 광석 ${n}개 캐기 (광산 ${t+1}층)`:i===1?`${STAGES[t].e} ${STAGES[t].mn} ${n}마리 잡기 (${STAGES[t].n})`:`${STAGES[t].e} 대장 ${STAGES[t].mn} ${n}마리 물리치기 (${STAGES[t].n})`;
+const qShort=(i,t)=>i===0?`${ORES[t].n} 광석`:i===1?STAGES[t].mn:`대장 ${STAGES[t].mn}`;
+function questAdd(i,t,n){
+  if(S['qs'+i]!==1||S['qt'+i]!==t||qDone(i))return;
+  S['qp'+i]=Math.min(S['qn'+i],S['qp'+i]+n);
+  if(qDone(i)){toast(`📜 의뢰 완료! 마을의 ${QNAME[i]}에게 돌아가 보상을 받으세요`);save()}
+}
+const rText=r=>[r.exp?`경험치 ${r.exp}`:'',r.mxp?`광부 경험치 ${r.mxp}`:'',`골드 ${r.gold}`,r.ingot?`${ORES[r.t].n} 주괴 ${r.ingot}개`:'',r.potion?`물약 ${r.potion}개`:''].filter(Boolean).join(' · ');
+let qNpc=null;
+function openQuest(n){forgeOpen=true;mg=null;qNpc=n;P.tx=P.ty=null;drag=false;for(const k in keys)keys[k]=false;$('forge').hidden=false;renderQuest()}
+function renderQuest(){
+  const i=qNpc.i,on=S['qs'+i]===1,o=on?{t:S['qt'+i],n:S['qn'+i]}:qOffer(i),r=qReward(i,o.t,o.n),done=qDone(i),p=S['qp'+i];
+  const say=done?['고맙네! 정말 솜씨가 좋군.','덕분에 밭이 안전해졌어요!','우와, 진짜 이겼어요? 최고예요!'][i]
+    :on?['천천히 하게. 기다리고 있겠네.','조심히 다녀오세요!','힘내세요! 꼭 이길 거예요!'][i]
+    :['대장간에 쓸 광석이 모자라다네. 좀 캐다 주겠나?','몬스터 때문에 농사를 못 짓겠어요. 도와주세요!','무서운 대장 몬스터가 있어요. 물리쳐 주세요!'][i];
+  $('fp').innerHTML=`<h2>${qNpc.e} ${QNAME[i]} <button data-act="close">나가기</button></h2>
+  <div class="card"><p style="font-size:15px">"${say}"</p><p>💡 "${qNpc.lines[qNpc.li]}"</p></div>
+  <div class="card"><b>📜 ${qText(i,o.t,o.n)}</b>
+  ${on?`<div class="prog" style="margin:10px 0 4px"><i style="width:${p/o.n*100}%"></i></div><p>${done?'<span class="need ok">달성했습니다!</span>':`진행 ${p} / ${o.n}`}</p>`:''}
+  ${i===2&&!done?'<p>대장 몬스터는 사냥터에서 10마리를 잡을 때마다 나타납니다.</p>':''}
+  <p>보상: <b style="font-size:13px;color:#ffd86b">${rText(r)}</b></p>
+  <div class="btns">${done?'<button data-act="qclaim" class="on">🎁 보상 받기</button>':on?'<button data-act="qdrop">의뢰 포기</button>':'<button data-act="qtake" class="on">의뢰 받기</button>'}</div></div>
+  <div class="card"><p>지금까지 들어준 부탁: ${S['qc'+i]}번</p></div>`;
+}
+function questAct(a){
+  const i=qNpc.i;
+  if(a==='qtake'&&S['qs'+i]!==1){const o=qOffer(i);S['qs'+i]=1;S['qt'+i]=o.t;S['qn'+i]=o.n;S['qp'+i]=0;closeForge();toast(`📜 의뢰를 받았습니다: ${qText(i,o.t,o.n)}`);return}
+  if(a==='qdrop'){S['qs'+i]=0;S['qp'+i]=0}
+  if(a==='qclaim'&&qDone(i)){
+    const r=qReward(i,S['qt'+i],S['qn'+i]);S['qs'+i]=0;S['qp'+i]=0;S['qc'+i]++;
+    S.gold+=r.gold;if(r.potion)S.potion=Math.max(S.potion,Math.min(9,S.potion+r.potion));if(r.ingot)S.ingot[r.t]+=r.ingot;
+    toast(`🎁 ${rText(r)}`);if(r.exp)gainExp(r.exp);if(r.mxp)gainMine(r.mxp);
+  }
+  save();hud();renderQuest();
+}
+function drawQuests(){
+  const L=[0,1,2].filter(i=>S['qs'+i]===1);if(!L.length)return;
+  cx.save();cx.font='bold 12px sans-serif';cx.textAlign='left';
+  const T=L.map(i=>qDone(i)?`✅ ${qShort(i,S['qt'+i])} 완료`:`📜 ${qShort(i,S['qt'+i])} ${S['qp'+i]}/${S['qn'+i]}`),w=Math.max(...T.map(t=>cx.measureText(t).width))+16;
+  cx.fillStyle='rgba(15,12,22,.72)';rr(6,6,w,T.length*18+8,8);cx.fill();
+  T.forEach((t,k)=>{cx.fillStyle=qDone(L[k])?'#8be28b':'#fff';cx.fillText(t,14,19+k*18)});cx.restore();
+}
 function kill(m){
   const st=STAGES[S.stage],k=m.boss?8:1;
   mobs.splice(mobs.indexOf(m),1);
@@ -240,6 +298,7 @@ function kill(m){
   gainExp(st.exp*k);
   if(m.boss)toast('대장 몬스터를 물리쳤습니다!');
   else timers.push({t:2,f:()=>spawnMob(false)});
+  questAdd(1,S.stage,1);if(m.boss)questAdd(2,S.stage,1);
   if(stageKills%10===0&&!mobs.some(x=>x.boss)){timers.push({t:1,f:()=>{spawnMob(true);toast('⚠️ 대장 몬스터 등장!')}})}
 }
 function die(){
@@ -274,7 +333,8 @@ function update(dt){
   for(const n of npcs){
     const near=Math.hypot(n.x-P.x,n.y-P.y)<58;
     if(near&&!n.near)n.li=(n.li+1)%n.lines.length;
-    n.near=near;if(near)continue;
+    n.near=near;if(near&&P.talk===n){P.talk=null;openQuest(n);return}
+    if(near||P.talk===n)continue;
     n.wt-=dt;if(n.wt<=0){n.wt=rnd(2,5);n.tx=n.hx*W+rnd(-45,45);n.ty=n.hy*H+rnd(-22,22)}
     const wx=n.tx-n.x,wy=n.ty-n.y,wl=Math.hypot(wx,wy);if(wl>2){n.x+=wx/wl*24*dt;n.y+=wy/wl*24*dt}
   }
@@ -318,7 +378,7 @@ function update(dt){
         if(best.hp<=0){nodes.splice(nodes.indexOf(best),1);if(P.mark===best)P.mark=null;
           const q=Math.random()<(.25+.005*S.mlv)?2:1;S.ore[best.tier]+=q;if(!best.paid)gainMine(ORE_XP[best.tier]);
           fl(best.x,best.y-20,`${ORES[best.tier].n} 광석 +${q}`,ORES[best.tier].c);
-          timers.push({t:4,f:spawnNode});hud()}
+          timers.push({t:4,f:spawnNode});questAdd(0,best.tier,q);hud()}
       }
     }
   }
@@ -439,7 +499,12 @@ function draw(){
     if(o.boss){cx.font='bold 12px sans-serif';cx.fillStyle='#ffd86b';cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText('대장',o.x,o.y-s*.62-12);cx.fillText('대장',o.x,o.y-s*.62-12)}
     if(o.hp<o.max)bar(o.x,o.y-s*.62,o.boss?60:34,o.hp/o.max,'#ff5b5b');
   }
-  for(const n of npcs)if(n.near)bubble(n.lines[n.li],n.x,n.y-34);
+  for(const n of npcs){
+    const on=S['qs'+n.i]===1,dn=qDone(n.i);
+    if(n.near)bubble(dn?'다 됐군요! 눌러서 보상 받기':on?`진행 ${S['qp'+n.i]}/${S['qn'+n.i]} · 눌러서 대화`:'부탁이 있어요! 눌러서 대화',n.x,n.y-36);
+    else if(dn||!on){const y=n.y-32+Math.sin(performance.now()/250)*3;cx.font='bold 24px sans-serif';cx.lineWidth=5;cx.strokeStyle='#000';cx.strokeText(dn?'?':'!',n.x,y);cx.fillStyle=dn?'#8be28b':'#ffd86b';cx.fillText(dn?'?':'!',n.x,y)}
+  }
+  drawQuests();
   for(const f of floats){
     cx.globalAlpha=Math.max(0,1-f.t/.9);cx.font=`bold ${f.big?20:14}px sans-serif`;
     cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.8)';cx.strokeText(f.txt,f.x,f.y-f.t*38);cx.fillStyle=f.c;cx.fillText(f.txt,f.x,f.y-f.t*38);
@@ -458,7 +523,7 @@ function hud(){
   $('st1').textContent=`🗡️ ${wName(S.wpn)} +${S.wpn} · 공격력 ${atk()}`;
   $('st2').textContent=`💰 ${S.gold}`;
   $('bPot').textContent=`🧪 물약 ${S.potion}`;
-  if(mode==='town'){$('zname').textContent=`🏠 마을 · ⛏️ 광부 Lv.${S.mlv}`;$('bag').textContent='광산 입구·사냥터 문·대장간·상점으로 걸어가면 들어갑니다. 주민에게 다가가면 말을 겁니다.'}
+  if(mode==='town'){$('zname').textContent=`🏠 마을 · ⛏️ 광부 Lv.${S.mlv}`;$('bag').textContent='주민을 누르면 의뢰를 받습니다. 건물과 입구는 걸어가면 들어갑니다.'}
   else if(mode==='hunt'){const st=STAGES[S.stage];$('zname').textContent=`${st.n} · ${st.e} ${st.mn}`;
     $('bag').textContent=S.stage<STAGES.length-1?`다음 사냥터 「${STAGES[S.stage+1].n}」: 레벨 ${STAGES[S.stage+1].req}부터`:'가장 위험한 사냥터입니다';
     const nr=RANKS[rank()+1];if(nr)$('bag').textContent+=` · 다음 승급 「${nr.n}」: 레벨 ${nr.l}`;}
@@ -537,6 +602,7 @@ function checkCode(){
 }
 function applyCode(){if(!pending)return;Object.assign(S,pending);pending=null;fixState();setMode('town');closeForge();toast(`이어서 시작합니다! 캐릭터 Lv.${S.lvl}`)}
 function fixState(){
+  for(let i=0;i<3;i++)if(S['qs'+i]!==1||S['qn'+i]<1||S['qt'+i]>=(i?STAGES.length:ORES.length)){S['qs'+i]=0;S['qp'+i]=0}
   if(S.stage>=STAGES.length||S.lvl<STAGES[S.stage].req)S.stage=0;if(S.floor>LAST||S.pick<S.floor+1)S.floor=0;
   if(!(S.hp>0))S.hp=maxHp();S.hp=Math.min(S.hp,maxHp());
 }
@@ -641,6 +707,7 @@ $('forge').addEventListener('click',e=>{
   if(a==='close')closeForge();
   else if(a==='tab'){fTab=b.dataset.v;renderForge()}
   else if(a==='back')renderForge();
+  else if(a==='qtake'||a==='qdrop'||a==='qclaim')questAct(a);
   else if(a==='copy')copyCode();
   else if(a==='check')checkCode();
   else if(a==='apply')applyCode();
@@ -655,6 +722,7 @@ $('forge').addEventListener('click',e=>{
 addEventListener('keydown',e=>{
   if(e.target.tagName==='TEXTAREA')return;
   if(e.code==='Space'){e.preventDefault();if(mg&&mg.type==='smelt')mg.hold=true;else if(mg&&!e.repeat)strike();
+    else if(mode==='town'&&!forgeOpen&&!e.repeat&&$('intro').hidden)P.talk=npcs.find(n=>n.near)||null;
     else if(mode==='mine'&&!forgeOpen&&!e.repeat)P.mark=nodes.map(n=>({n,d:Math.hypot(n.x-P.x,n.y-P.y)})).filter(o=>o.d<54).sort((a,b)=>a.d-b.d).map(o=>o.n)[0]||null;
     return}
   const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(k.startsWith('Arrow'))e.preventDefault();
@@ -664,6 +732,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(mg)mg.hold=fal
 let drag=false;
 function pt(e){const r=cv.getBoundingClientRect();P.tx=e.clientX-r.left;P.ty=e.clientY-r.top}
 cv.addEventListener('pointerdown',e=>{drag=true;pt(e);
+  P.talk=mode==='town'?npcs.find(n=>Math.hypot(n.x-P.tx,n.y-P.ty)<30)||null:null;
   P.mark=mode==='mine'?nodes.find(n=>Math.hypot(n.x-P.tx,n.y-P.ty)<28)||null:null;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(drag)pt(e)});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>drag=false);

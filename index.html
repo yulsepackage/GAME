@@ -9,7 +9,12 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#15131c;color:#f3efe6;
   font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none}
-#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:900px;margin:0 auto}
+#bSkill{position:absolute;right:14px;bottom:18px;width:82px;height:82px;border-radius:50%;background:#c9762a;border:3px solid #ffd86b;font-size:12px;font-weight:800;line-height:1.25;overflow:hidden;touch-action:none;z-index:3}
+#bSkill b,#bSkill span{position:relative;z-index:1}
+#bSkill b{display:block;font-size:26px;line-height:1.1}
+#bSkill i{position:absolute;left:0;right:0;bottom:0;background:rgba(10,8,16,.72);pointer-events:none}
+#bSkill.wait{border-color:#6b6480}
+#app{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:900px;margin:0 auto}
 #hud{padding:8px 10px 6px;background:#211d2b;border-bottom:2px solid #3a3350}
 .row{display:flex;align-items:center;gap:8px;font-size:14px}
 .row+.row{margin-top:5px}
@@ -80,6 +85,7 @@ button:disabled{opacity:.4;cursor:default}
   <div id="zone"><button id="prev">◀</button><div id="zname"></div><button id="next">▶</button></div>
   <div id="bag"></div>
   <canvas id="cv"></canvas>
+  <button id="bSkill" hidden><b></b><span></span><i></i></button>
 </div>
 <div id="forge" hidden><div class="panel" id="fp"></div></div>
 <div id="intro" hidden><div class="panel">
@@ -88,7 +94,7 @@ button:disabled{opacity:.4;cursor:default}
   <ul>
     <li><b>움직이기</b> — 화면을 누르거나 방향키(WASD). 가까이 가면 자동으로 공격하고 채굴합니다.</li>
     <li><b>🏠 마을</b> — 모험은 마을에서 시작합니다. 광산 입구, 사냥터 문, 대장간, 상점으로 걸어가면 들어갑니다. 상점에서는 물약을 사고 광석을 팔 수 있습니다.</li>
-    <li><b>🎓 직업</b> — 기사, 마법사, 검객 중 하나를 고릅니다. 직업 훈련소에서 바꿀 수 있습니다.</li>
+    <li><b>🎓 직업</b> — 기사, 마법사, 검객 중 하나를 고릅니다. 사냥터에서 오른쪽 아래 둥근 버튼(스페이스바)으로 필살기를 씁니다.</li>
     <li><b>📜 의뢰</b> — <b style="color:#ffd86b">!</b> 표시가 있는 주민을 누르면 의뢰를 줍니다. 달성하고 돌아오면 보상을 받습니다.</li>
     <li><b>⚔️ 사냥터</b> — 몬스터를 잡아 레벨을 올리고 골드를 모으세요.</li>
     <li><b>⛏️ 광산</b> — 광석을 캐면 광부 레벨(최고 99)이 따로 오릅니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 광부 레벨이 깎입니다!</li>
@@ -132,13 +138,13 @@ const rank=()=>{let r=0;RANKS.forEach((x,i)=>{if(S.lvl>=x.l)r=i});return r};
 const atk=()=>Math.round((5+2*S.lvl+wAtk(S.wpn))*(1+.1*rank()));
 // 성장 속도: 처음엔 2배, 뒤로 갈수록 느려져 99까지 전체 약 10배
 const slow=l=>2+.14*(l-1); // 의뢰 보상 경험치(약 10%)를 감안한 값
-const need=()=>Math.round(20*Math.pow(S.lvl,1.6)*slow(S.lvl));
+const need=()=>Math.round(23.6*Math.pow(S.lvl,1.6)*slow(S.lvl));
 const wTier=l=>l<=0?-1:Math.min(LAST,Math.floor((l-1)/5));
 // cd 공격 간격, range 사거리, mul 피해 배율, crit/cm 치명타 확률·배율, def 받는 피해 배율, dodge 회피
 const JOBS=[{n:'무직',e:'🙂',w:'검',cd:.5,range:64,mul:1,crit:.12,cm:2,def:1,dodge:0},
- {n:'기사',e:'🛡️',w:'대검',cd:.6,range:80,mul:.95,crit:.12,cm:2,def:.8,dodge:0,d:'대검을 크게 휘둘러 주변의 적을 <b>한꺼번에</b> 벱니다. 받는 피해가 20% 적어 튼튼합니다.',t:'여러 마리를 몰아 잡기 좋음'},
- {n:'마법사',e:'🔮',w:'지팡이',cd:.8,range:190,mul:1.4,crit:.12,cm:2,def:1.15,dodge:0,d:'<b>멀리서</b> 불덩이를 날리고, 터지면 옆의 적도 다칩니다. 몸이 약해 15% 더 아프게 맞습니다.',t:'거리를 두고 안전하게 싸우기 좋음'},
- {n:'검객',e:'⚔️',w:'쌍검',cd:.3,range:60,mul:.54,crit:.3,cm:2.2,def:1,dodge:.15,d:'쌍검으로 <b>아주 빠르게</b> 베고 치명타가 자주 터집니다. 공격을 15% 확률로 피합니다.',t:'한 마리를 빨리 쓰러뜨리기 좋음'}];
+ {n:'기사',e:'🛡️',w:'대검',cd:.6,range:80,mul:.95,crit:.12,cm:2,def:.8,dodge:0,d:'대검을 크게 휘둘러 주변의 적을 <b>한꺼번에</b> 벱니다. 받는 피해가 20% 적어 튼튼합니다.',t:'여러 마리를 몰아 잡기 좋음',sk:{n:'대지 강타',e:'💥',cd:12,d:'땅을 내리쳐 넓은 주변의 적에게 3배 피해를 주고 2초 동안 기절시킵니다.'}},
+ {n:'마법사',e:'🔮',w:'지팡이',cd:.8,range:190,mul:1.4,crit:.12,cm:2,def:1.15,dodge:0,d:'<b>멀리서</b> 불덩이를 날리고, 터지면 옆의 적도 다칩니다. 몸이 약해 15% 더 아프게 맞습니다.',t:'거리를 두고 안전하게 싸우기 좋음',sk:{n:'유성우',e:'☄️',cd:14,d:'하늘에서 유성을 떨어뜨려 넓은 범위의 적에게 큰 피해를 줍니다.'}},
+ {n:'검객',e:'⚔️',w:'쌍검',cd:.3,range:60,mul:.54,crit:.3,cm:2.2,def:1,dodge:.15,d:'쌍검으로 <b>아주 빠르게</b> 베고 치명타가 자주 터집니다. 공격을 15% 확률로 피합니다.',t:'한 마리를 빨리 쓰러뜨리기 좋음',sk:{n:'질풍 연참',e:'🌪️',cd:10,d:'적들 사이를 순식간에 오가며 반드시 치명타로 벱니다. 쓰는 동안 다치지 않습니다.'}}];
 const job=()=>JOBS[S.job]||JOBS[0];
 const wName=(l,j=S.job)=>(l<=0?'나무':ORES[wTier(l)].n)+' '+(JOBS[j]||JOBS[0]).w;
 const wColor=l=>l<=0?'#b98a52':ORES[wTier(l)].c;
@@ -178,7 +184,7 @@ let toastT=0;
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,1800)}
 
 /* ---------- 세계 ---------- */
-let mode='town',mobs=[],nodes=[],floats=[],timers=[],decor=[],portals=[],bolts=[],stageKills=0,forgeOpen=false;
+let mode='town',mobs=[],nodes=[],floats=[],timers=[],decor=[],portals=[],bolts=[],fx=[],stageKills=0,forgeOpen=false;
 let npcs=[];
 const HOUSE={fx:.8,fy:.88},TREES=[[.05,.2],[.36,.14],[.66,.16],[.94,.2],[.04,.66],[.96,.64],[.5,.97]];
 const NPCS=[
@@ -205,7 +211,7 @@ function spawnNode(){
   nodes.push({x:p.x,y:p.y,tier,hp:ORE_HP[tier],max:ORE_HP[tier],hit:0,seed:Math.random()*9});
 }
 function setMode(m,from){
-  mode=m;mobs=[];nodes=[];floats=[];timers=[];bolts=[];stageKills=0;P.tx=P.ty=null;P.mark=null;P.talk=null;
+  mode=m;mobs=[];nodes=[];floats=[];timers=[];bolts=[];fx=[];P.inv=0;stageKills=0;P.tx=P.ty=null;P.mark=null;P.talk=null;
   if(m==='town'){
     portals=[{fx:.2,fy:.4,to:'mine',l:'⛏️ 광산 입구'},{fx:.8,fy:.4,to:'hunt',l:'⚔️ 사냥터 문'},{fx:.5,fy:.34,to:'forge',l:'🔥 대장간'},{fx:.2,fy:.88,to:'shop',l:'🛒 상점'},{fx:HOUSE.fx,fy:HOUSE.fy,to:'job',l:'🎓 직업 훈련소'}];
     npcs=NPCS.map((n,i)=>({i,e:n.e,lines:n.lines,li:0,hx:n.fx,hy:n.fy,x:n.fx*W,y:n.fy*H,tx:n.fx*W,ty:n.fy*H,wt:1,near:false}));
@@ -303,8 +309,9 @@ function drawQuests(){
   cx.fillStyle='rgba(15,12,22,.72)';rr(6,6,w,T.length*18+8,8);cx.fill();
   T.forEach((t,k)=>{cx.fillStyle=qDone(L[k])?'#8be28b':'#fff';cx.fillText(t,14,19+k*18)});cx.restore();
 }
-function hurtMob(m,k){
-  const j=job(),crit=Math.random()<j.crit,dmg=Math.max(1,Math.round(atk()*k*rnd(.9,1.1)*(crit?j.cm:1)));
+function hurtMob(m,k,sure){
+  if(!mobs.includes(m))return;
+  const j=job(),crit=sure||Math.random()<j.crit,dmg=Math.max(1,Math.round(atk()*k*rnd(.9,1.1)*(crit?j.cm:1)));
   m.hp-=dmg;m.hit=.12;m.aggro=true;
   fl(m.x+rnd(-8,8),m.y-(m.boss?40:24),crit?`${dmg}!`:`${dmg}`,crit?'#ffb02e':'#fff',crit);
   if(m.hp<=0)kill(m);
@@ -318,6 +325,47 @@ function attack(){
   if(S.job===2)bolts.push({x:P.x+P.face*12,y:P.y-14,m:best,tx:best.x,ty:best.y});
   else if(S.job===1){P.spin=.2;for(const m of mobs.filter(m=>mobDist(m)<j.range))hurtMob(m,j.mul*(m===best?1:.5))}
   else hurtMob(best,j.mul);
+}
+/* ---------- 필살기 ---------- */
+function useSkill(){
+  if(mode!=='hunt'||forgeOpen||!S.job||P.scd>0)return;
+  const near=r=>mobs.filter(m=>mobDist(m)<r).sort((a,b)=>mobDist(a)-mobDist(b)),range=[0,130,240,200][S.job],T=near(range);
+  if(!T.length){fl(P.x,P.y-34,'가까운 적이 없습니다','#fff');return}
+  P.scd=job().sk.cd;fl(P.x,P.y-46,job().sk.n+'!','#ffd86b',true);
+  if(S.job===1){
+    fx.push({k:'quake',x:P.x,y:P.y+8,t:0,d:.55});P.swing=.2;P.cd=.4;
+    for(const m of T){m.stun=2;hurtMob(m,3)}
+    return;
+  }
+  // 적이 적으면 같은 적을 여러 번 노린다
+  const L=T.slice(0,5);for(let i=0;L.length<3;i++)L.push(T[i%T.length]);
+  if(S.job===2)L.forEach((m,i)=>{
+    timers.push({t:.01+i*.14,f:()=>{const x=m.x,y=m.y;fx.push({k:'met',x,y,t:0,d:.35});
+      timers.push({t:.35,f:()=>{floats.push({x,y,boom:true,t:0});hurtMob(m,2.6);
+        for(const o of mobs.filter(o=>o!==m&&Math.hypot(o.x-x,o.y-y)<48))hurtMob(o,.8)}})}})});
+  else{
+    const bx=P.x,by=P.y;P.tx=P.ty=null;P.inv=L.length*.1+.35;P.cd=P.inv;
+    L.forEach((m,i)=>timers.push({t:.01+i*.1,f:()=>{
+      const ox=P.x,oy=P.y,a=Math.random()*6.28;P.x=Math.min(W-16,Math.max(16,m.x+Math.cos(a)*26));P.y=Math.min(H-20,Math.max(26,m.y+Math.sin(a)*20));
+      P.face=m.x<P.x?-1:1;P.swing=.1;fx.push({k:'cut',x:ox,y:oy,x2:m.x,y2:m.y,t:0,d:.28});hurtMob(m,1.15,true)}}));
+    timers.push({t:L.length*.1+.1,f:()=>{fx.push({k:'cut',x:P.x,y:P.y,x2:bx,y2:by,t:0,d:.2});P.x=bx;P.y=by}});
+  }
+}
+let skKey='';
+function skillBtn(){
+  const show=mode==='hunt'&&S.job>0,c=show?job().sk:null,left=Math.max(0,P.scd),key=show?S.job+':'+Math.ceil(left*10):'';
+  if(key===skKey)return;skKey=key;const b=$('bSkill');b.hidden=!show;if(!show)return;
+  b.children[0].textContent=left>0?Math.ceil(left):c.e;b.children[1].textContent=c.n;b.children[2].style.height=left/c.cd*100+'%';b.classList.toggle('wait',left>0);
+}
+function drawFx(){
+  for(const f of fx){const k=f.t/f.d;cx.save();
+    if(f.k==='quake'){for(let i=0;i<2;i++){const r=130*Math.min(1,k*1.3)*(1-i*.35);cx.strokeStyle=`rgba(255,${190-i*60},80,${1-k})`;cx.lineWidth=9-i*3;cx.beginPath();cx.ellipse(f.x,f.y,r,r*.75,0,0,7);cx.stroke()}
+      cx.strokeStyle=`rgba(60,35,20,${1-k})`;cx.lineWidth=4;for(let i=0;i<8;i++){const a=i*.785;cx.beginPath();cx.moveTo(f.x+Math.cos(a)*18,f.y+Math.sin(a)*14);cx.lineTo(f.x+Math.cos(a+.15)*95*Math.min(1,k*2),f.y+Math.sin(a+.15)*70*Math.min(1,k*2));cx.stroke()}}
+    else if(f.k==='met'){const x=f.x+(1-k)*110,y=f.y-(1-k)*260;cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(f.x,f.y+8,22*k,8*k,0,0,7);cx.fill();
+      cx.strokeStyle='rgba(255,140,40,.6)';cx.lineWidth=12;cx.lineCap='round';cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+24,y-56);cx.stroke();cx.fillStyle='#ffdf80';cx.beginPath();cx.arc(x,y,11,0,7);cx.fill();cx.fillStyle='#b5482a';cx.beginPath();cx.arc(x,y,7,0,7);cx.fill()}
+    else{cx.strokeStyle=`rgba(190,235,255,${1-k})`;cx.lineWidth=7*(1-k)+1;cx.lineCap='round';cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo(f.x2,f.y2);cx.stroke();
+      cx.lineWidth=4*(1-k);cx.beginPath();cx.moveTo(f.x2-22,f.y2-22);cx.lineTo(f.x2+22,f.y2+16);cx.stroke()}
+    cx.restore()}
 }
 function moveBolts(dt){
   for(let i=bolts.length-1;i>=0;i--){
@@ -360,10 +408,11 @@ function update(dt){
   else if(P.tx!==null){const ex=P.tx-P.x,ey=P.ty-P.y,l=Math.hypot(ex,ey);
     if(l<4){P.tx=P.ty=null}else{P.x+=ex/l*Math.min(l,sp*dt);P.y+=ey/l*Math.min(l,sp*dt);if(Math.abs(ex)>3)P.face=ex>0?1:-1}}
   P.x=Math.min(W-14,Math.max(14,P.x));P.y=Math.min(H-18,Math.max(24,P.y));
-  P.cd-=dt;P.swing=Math.max(0,P.swing-dt);P.spin=Math.max(0,(P.spin||0)-dt);P.hurt=Math.max(0,P.hurt-dt);P.last+=dt;
+  P.cd-=dt;P.swing=Math.max(0,P.swing-dt);P.spin=Math.max(0,(P.spin||0)-dt);P.scd=Math.max(0,(P.scd||0)-dt);P.inv=Math.max(0,(P.inv||0)-dt);
+  for(let i=fx.length-1;i>=0;i--){fx[i].t+=dt;if(fx[i].t>=fx[i].d)fx.splice(i,1)}P.hurt=Math.max(0,P.hurt-dt);P.last+=dt;
   if((P.last>4||mode==='town')&&S.hp<maxHp())S.hp=Math.min(maxHp(),S.hp+maxHp()*(mode==='town'?.25:.05)*dt);
   for(const p of portals){
-    const q=pp(p),inn=Math.hypot(q.x-P.x,q.y-P.y)<32;
+    const q=pp(p),inn=!(P.inv>0)&&Math.hypot(q.x-P.x,q.y-P.y)<32;
     if(inn&&!p.in){p.in=true;P.tx=P.ty=null;drag=false;for(const k in keys)keys[k]=false;
       if(p.to==='forge'){openForge();return}
       if(p.to==='shop'){openShop();return}
@@ -385,13 +434,13 @@ function update(dt){
   if(mode==='hunt'){
     const st=STAGES[S.stage],ms=46+S.stage*7;
     for(const m of mobs){
-      m.cd-=dt;m.hit=Math.max(0,m.hit-dt);
+      m.cd-=dt;m.hit=Math.max(0,m.hit-dt);if(m.stun>0){m.stun-=dt;continue}
       const ex=P.x-m.x,ey=P.y-m.y,d=Math.hypot(ex,ey),reach=m.boss?52:38;
       if(d<(m.boss?240:150))m.aggro=true;else if(d>330)m.aggro=false;
       if(m.aggro){
         if(d>reach-6){m.x+=ex/d*ms*dt;m.y+=ey/d*ms*dt}
         if(d<reach&&m.cd<=0){m.cd=1;P.last=0;
-          if(Math.random()<job().dodge){fl(P.x,P.y-28,'회피!','#b9ffb0');continue}
+          if(P.inv>0||Math.random()<job().dodge){fl(P.x,P.y-28,'회피!','#b9ffb0');continue}
           if(Math.random()<shdBlock(S.shd)){fl(P.x,P.y-28,'막음!','#9fd8ff');continue}
           const dmg=Math.max(1,Math.round(m.atk*rnd(.85,1.15)*(1-armCut(S.arm))*job().def));
           S.hp-=dmg;P.hurt=.2;fl(P.x,P.y-28,`-${dmg}`,'#ff6b6b');
@@ -545,6 +594,7 @@ function draw(){
     cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(o.x,o.y+s*.45,s*.42,s*.14,0,0,7);cx.fill();
     cx.globalAlpha=o.hit>0?.5:1;cx.font=s+'px serif';cx.fillStyle='#000';cx.fillText(st.e,o.x,o.y);cx.globalAlpha=1;
     if(o.boss){cx.font='bold 12px sans-serif';cx.fillStyle='#ffd86b';cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText('대장',o.x,o.y-s*.62-12);cx.fillText('대장',o.x,o.y-s*.62-12)}
+    if(o.stun>0){cx.font='18px serif';cx.fillStyle='#000';cx.fillText('💫',o.x+Math.sin(performance.now()/120)*6,o.y-s*.62-8)}
     if(o.hp<o.max)bar(o.x,o.y-s*.62,o.boss?60:34,o.hp/o.max,'#ff5b5b');
   }
   for(const n of npcs){
@@ -554,6 +604,7 @@ function draw(){
   }
   drawQuests();
   if(P.spin>0&&mode==='hunt'){const k=1-P.spin/.2;cx.strokeStyle=`rgba(255,255,255,${.7*(1-k)})`;cx.lineWidth=7;cx.beginPath();cx.arc(P.x,P.y,30+k*44,-2+k*5,1.4+k*5);cx.stroke()}
+  drawFx();
   for(const b of bolts){cx.fillStyle='rgba(255,150,40,.4)';cx.beginPath();cx.arc(b.x,b.y,10,0,7);cx.fill();cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(b.x,b.y,5,0,7);cx.fill()}
   for(const f of floats){
     if(f.boom){const k=f.t/.3;if(k<1){cx.globalAlpha=1-k;cx.fillStyle='#ff9a3c';cx.beginPath();cx.arc(f.x,f.y,12+k*38,0,7);cx.fill();cx.globalAlpha=1}continue}
@@ -633,7 +684,7 @@ function renderJob(){
   const c=jobCost();
   $('fp').innerHTML=`<h2>🎓 ${S.job?'직업 훈련소':'직업을 고르세요'} ${S.job?'<button data-act="close">나가기</button>':''}</h2>
   <div class="card"><p>${S.job?`지금 직업은 <b style="font-size:14px;color:#ffd86b">${job().n}</b>입니다. 바꾸는 데 골드 ${c}이 듭니다. (보유 ${S.gold})`:'직업마다 싸우는 방식이 다릅니다. 나중에 마을의 직업 훈련소에서 바꿀 수 있습니다.'} 레벨과 장비는 그대로 유지됩니다.</p></div>`
-  +[1,2,3].map(i=>{const j=JOBS[i];return `<div class="card"><b>${j.e} ${j.n}</b><p>${j.d}</p><p>👉 ${j.t}</p>
+  +[1,2,3].map(i=>{const j=JOBS[i];return `<div class="card"><b>${j.e} ${j.n}</b><p>${j.d}</p><p>👉 ${j.t}</p><p>${j.sk.e} 필살기 <b style="font-size:13px;color:#ffd86b">${j.sk.n}</b> (${j.sk.cd}초마다) — ${j.sk.d}</p>
   <div class="btns"><button data-act="job" data-v="${i}" ${S.job===i?'disabled':S.gold<c?'disabled':'class="on"'}>${S.job===i?'지금 직업':S.gold<c?'골드 부족':j.n+' 선택'}</button></div></div>`}).join('');
 }
 function pickJob(i){const c=jobCost();if(!JOBS[i]||i<1||i===S.job||S.gold<c)return;S.gold-=c;S.job=i;closeForge();toast(`${JOBS[i].e} 이제 ${JOBS[i].n}입니다!`)}
@@ -793,6 +844,7 @@ $('forge').addEventListener('click',e=>{
 addEventListener('keydown',e=>{
   if(e.target.tagName==='TEXTAREA')return;
   if(e.code==='Space'){e.preventDefault();if(mg&&mg.type==='smelt')mg.hold=true;else if(mg&&!e.repeat)strike();
+    else if(mode==='hunt'&&!e.repeat)useSkill();
     else if(mode==='town'&&!forgeOpen&&!e.repeat&&$('intro').hidden)P.talk=npcs.find(n=>n.near)||null;
     else if(mode==='mine'&&!forgeOpen&&!e.repeat)P.mark=nodes.map(n=>({n,d:Math.hypot(n.x-P.x,n.y-P.y)})).filter(o=>o.d<54).sort((a,b)=>a.d-b.d).map(o=>o.n)[0]||null;
     return}
@@ -809,6 +861,7 @@ cv.addEventListener('pointermove',e=>{if(drag)pt(e)});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>drag=false);
 $('prev').onclick=()=>zoneMove(-1);$('next').onclick=()=>zoneMove(1);
 $('bPot').onclick=usePotion;$('bSave').onclick=openSave;
+$('bSkill').addEventListener('pointerdown',e=>{e.preventDefault();useSkill()});
 $('go').onclick=()=>{S.seen=true;$('intro').hidden=true;save()};
 addEventListener('resize',resize);
 
@@ -819,7 +872,7 @@ function frame(t){
   if(mg)updateMg(dt);
   else if(!forgeOpen&&$('intro').hidden&&!S.job)openJob();
   else if(!forgeOpen&&$('intro').hidden){update(dt);hudT+=dt;if(hudT>.2){hudT=0;hud()}saveT+=dt;if(saveT>5){saveT=0;save()}}
-  draw();requestAnimationFrame(frame);
+  draw();skillBtn();requestAnimationFrame(frame);
 }
 function start(d){
   load(d);fixState();

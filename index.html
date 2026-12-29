@@ -80,7 +80,7 @@ button:disabled{opacity:.4;cursor:default}
   <div id="hud">
     <div class="row"><span id="lv">Lv.1</span><div class="gauge"><i id="hpb"></i><span id="hpt"></span></div></div>
     <div class="row"><span class="stat" id="xl" style="min-width:56px">경험치</span><div class="gauge"><i id="xpb"></i><span id="xpt"></span></div></div>
-    <div class="row" style="flex-wrap:wrap;row-gap:4px"><span class="stat" id="st1"></span><span style="flex:1"></span><span class="stat" id="rk" style="color:#ffd86b"></span><span class="stat" id="st2"></span><button id="bPot" aria-label="물약 마시기" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap">🧪 물약</button><button id="bSave" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap">💾 저장</button><button id="bMute" aria-label="소리 켜고 끄기" style="padding:5px 8px;font-size:13px">🔊</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:4px 6px"><span class="stat" id="st1"></span><span style="flex:1"></span><span class="stat" id="rk" style="color:#ffd86b"></span><span class="stat" id="st2"></span><button id="bPot" aria-label="물약 마시기" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap">🧪 물약</button><button id="bSave" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap" aria-label="저장 옮기기">💾</button><button id="bRing" aria-label="반지" style="padding:5px 8px;font-size:13px">💍</button><button id="bMute" aria-label="소리 켜고 끄기" style="padding:5px 8px;font-size:13px">🔊</button></div>
   </div>
   <div id="zone"><button id="prev">◀</button><div id="zname"></div><button id="next">▶</button></div>
   <div id="bag"></div>
@@ -97,6 +97,7 @@ button:disabled{opacity:.4;cursor:default}
     <li><b>🎓 직업</b> — 기사, 마법사, 검객 중 하나를 고릅니다. 사냥터에서 오른쪽 아래 둥근 버튼(스페이스바)으로 필살기를 씁니다.</li>
     <li><b>📜 의뢰</b> — <b style="color:#ffd86b">!</b> 표시가 있는 주민을 누르면 의뢰를 줍니다. 달성하고 돌아오면 보상을 받습니다.</li>
     <li><b>⚔️ 사냥터</b> — 몬스터를 잡아 레벨을 올리고 골드를 모으세요.</li>
+    <li><b>💍 반지</b> — 대장 몬스터가 특별한 능력의 반지를 떨어뜨립니다. 위쪽 💍 버튼에서 낄 수 있습니다. 💾 버튼은 저장 옮기기입니다.</li>
     <li><b>⛏️ 광산</b> — 광석을 캐면 광부 레벨(최고 99)이 따로 오릅니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 광부 레벨이 깎입니다!</li>
     <li><b>⚜️ 승급</b> — 레벨은 99까지 있고, 5·15·30·50·75·99에 승급하며 더 강해집니다.</li>
     <li><b>🔥 대장간</b> — 광석을 직접 녹여 주괴를 만들고, 망치질로 무기·갑옷·방패를 만들고 강화하세요. 손이 정확할수록 결과가 좋아집니다!</li>
@@ -128,17 +129,28 @@ const ORE_HP=[3,6,12,20,30,42,56,72,90,110];
 const ORE_LV=[1,11,21,31,41,51,61,71,81,91],ORE_XP=[14,60,130,215,310,420,540,670,810,980],RISK=2; // 광부 레벨보다 RISK 이상 높으면 위험
 const mNeed=()=>Math.round(12*Math.pow(S.mlv,1.5)*slow(S.mlv));
 const risky=t=>ORE_LV[t]-S.mlv>=RISK;
-const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false,arm:0,shd:0,job:0,
+const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false,arm:0,shd:0,job:0,ring:0,rg1:0,rg2:0,rg3:0,rg4:0,rg5:0,rg6:0,
  qs0:0,qt0:0,qn0:0,qp0:0,qc0:0, qs1:0,qt1:0,qn1:0,qp1:0,qc1:0, qs2:0,qt2:0,qn2:0,qp2:0,qc2:0};
 
 const maxHp=()=>50+20*S.lvl;
 const wAtk=l=>Math.round(3*l+0.35*l*l);
 const RANKS=[{l:1,n:'견습 모험가',c:'#2f5fc4'},{l:5,n:'용병',c:'#2e8b57'},{l:15,n:'숙련 용병',c:'#8a8fa3'},{l:30,n:'정예 용사',c:'#a03a3a'},{l:50,n:'왕국의 수호자',c:'#c9a227'},{l:75,n:'영웅',c:'#7a3fc0'},{l:99,n:'전설의 대장장이',c:'#ff7a1a'}];
 const rank=()=>{let r=0;RANKS.forEach((x,i)=>{if(S.lvl>=x.l)r=i});return r};
-const atk=()=>Math.round((5+2*S.lvl+wAtk(S.wpn))*(1+.1*rank()));
+// 반지: 별(★) 하나마다 v만큼 효과가 커진다. 하나만 낄 수 있다
+const RINGS=[null,
+ {n:'힘의 반지',c:'#ff5b5b',v:.02,d:x=>`공격력 +${x}%`},
+ {n:'매의 반지',c:'#ffb02e',v:.015,d:x=>`치명타 확률 +${x}%`},
+ {n:'흡혈의 반지',c:'#c0265a',v:.01,d:x=>`몬스터를 잡을 때마다 체력 ${x}% 회복`},
+ {n:'시간의 반지',c:'#5fe3ff',v:.03,d:x=>`필살기 대기 시간 -${x}%`},
+ {n:'황금의 반지',c:'#ffd23f',v:.05,d:x=>`몬스터가 주는 골드 +${x}%`},
+ {n:'광부의 반지',c:'#3fd68a',v:.03,d:x=>`광석을 2개 캘 확률 +${x}%`}];
+const ringV=i=>S.ring===i?S['rg'+i]*RINGS[i].v:0;
+const ringD=(i,l)=>RINGS[i].d(+(RINGS[i].v*l*100).toFixed(1));
+const stars=n=>'★'.repeat(n)+'☆'.repeat(10-n);
+const atk=()=>Math.round((5+2*S.lvl+wAtk(S.wpn))*(1+.1*rank())*(1+ringV(1)));
 // 성장 속도: 처음엔 2배, 뒤로 갈수록 느려져 99까지 전체 약 10배
 const slow=l=>2+.14*(l-1); // 의뢰 보상 경험치(약 10%)를 감안한 값
-const need=()=>Math.round(23.6*Math.pow(S.lvl,1.6)*slow(S.lvl));
+const need=()=>Math.round(27*Math.pow(S.lvl,1.6)*slow(S.lvl));
 const wTier=l=>l<=0?-1:Math.min(LAST,Math.floor((l-1)/5));
 // cd 공격 간격, range 사거리, mul 피해 배율, crit/cm 치명타 확률·배율, def 받는 피해 배율, dodge 회피
 const JOBS=[{n:'무직',e:'🙂',w:'검',cd:.5,range:64,mul:1,crit:.12,cm:2,def:1,dodge:0},
@@ -222,8 +234,10 @@ function resize(){
   cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);
   for(const o of [P,...mobs,...nodes]){o.x=Math.min(W-20,Math.max(20,o.x));o.y=Math.min(H-20,Math.max(24,o.y))}
 }
-let toastT=0;
-function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,1800)}
+let toastT=0,toastNow='';const toastQ=[];
+function toast(t){if(t===toastNow||toastQ.includes(t))return;if(toastNow){if(toastQ.length<3)toastQ.push(t);return}showToast(t)}
+function showToast(t){const el=$('toast');toastNow=t;el.textContent=t;el.style.opacity=1;clearTimeout(toastT);
+  const step=n=>toastT=setTimeout(()=>{if(toastQ.length)showToast(toastQ.shift());else if(n>0)step(n-1);else{toastNow='';el.style.opacity=0}},n===1?1200:600);step(1)}
 
 /* ---------- 세계 ---------- */
 let mode='town',mobs=[],nodes=[],floats=[],timers=[],decor=[],portals=[],bolts=[],fx=[],stageKills=0,forgeOpen=false;
@@ -354,7 +368,7 @@ function drawQuests(){
 }
 function hurtMob(m,k,sure){
   if(!mobs.includes(m))return;
-  const j=job(),crit=sure||Math.random()<j.crit,dmg=Math.max(1,Math.round(atk()*k*rnd(.9,1.1)*(crit?j.cm:1)));
+  const j=job(),crit=sure||Math.random()<j.crit+ringV(2),dmg=Math.max(1,Math.round(atk()*k*rnd(.9,1.1)*(crit?j.cm:1)));
   m.hp-=dmg;m.hit=.12;m.aggro=true;sfx(crit?'crit':'hit');
   fl(m.x+rnd(-8,8),m.y-(m.boss?40:24),crit?`${dmg}!`:`${dmg}`,crit?'#ffb02e':'#fff',crit);
   if(m.hp<=0)kill(m);
@@ -374,7 +388,7 @@ function useSkill(){
   if(mode!=='hunt'||forgeOpen||!S.job||P.scd>0)return;
   const near=r=>mobs.filter(m=>mobDist(m)<r).sort((a,b)=>mobDist(a)-mobDist(b)),range=[0,130,240,200][S.job],T=near(range);
   if(!T.length){fl(P.x,P.y-34,'가까운 적이 없습니다','#fff');return}
-  P.scd=job().sk.cd;sfx('sk'+S.job);fl(P.x,P.y-46,job().sk.n+'!','#ffd86b',true);
+  P.scd=job().sk.cd*(1-ringV(4));sfx('sk'+S.job);fl(P.x,P.y-46,job().sk.n+'!','#ffd86b',true);
   if(S.job===1){
     fx.push({k:'quake',x:P.x,y:P.y+8,t:0,d:.55});P.swing=.2;P.cd=.4;
     for(const m of T){m.stun=2;hurtMob(m,3)}
@@ -404,6 +418,7 @@ function drawFx(){
   for(const f of fx){const k=f.t/f.d;cx.save();
     if(f.k==='quake'){for(let i=0;i<2;i++){const r=130*Math.min(1,k*1.3)*(1-i*.35);cx.strokeStyle=`rgba(255,${190-i*60},80,${1-k})`;cx.lineWidth=9-i*3;cx.beginPath();cx.ellipse(f.x,f.y,r,r*.75,0,0,7);cx.stroke()}
       cx.strokeStyle=`rgba(60,35,20,${1-k})`;cx.lineWidth=4;for(let i=0;i<8;i++){const a=i*.785;cx.beginPath();cx.moveTo(f.x+Math.cos(a)*18,f.y+Math.sin(a)*14);cx.lineTo(f.x+Math.cos(a+.15)*95*Math.min(1,k*2),f.y+Math.sin(a+.15)*70*Math.min(1,k*2));cx.stroke()}}
+    else if(f.k==='ring'){const y=f.y-20-k*34;cx.globalAlpha=Math.min(1,(1-k)*2);const g=cx.createRadialGradient(f.x,y,2,f.x,y,30);g.addColorStop(0,'rgba(255,240,170,.9)');g.addColorStop(1,'rgba(255,240,170,0)');cx.fillStyle=g;cx.fillRect(f.x-30,y-30,60,60);cx.strokeStyle='#ffd23f';cx.lineWidth=4;cx.beginPath();cx.arc(f.x,y,9,0,7);cx.stroke();gE(f.x,y-11,5,5,f.c)}
     else if(f.k==='met'){const x=f.x+(1-k)*110,y=f.y-(1-k)*260;cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(f.x,f.y+8,22*k,8*k,0,0,7);cx.fill();
       cx.strokeStyle='rgba(255,140,40,.6)';cx.lineWidth=12;cx.lineCap='round';cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+24,y-56);cx.stroke();cx.fillStyle='#ffdf80';cx.beginPath();cx.arc(x,y,11,0,7);cx.fill();cx.fillStyle='#b5482a';cx.beginPath();cx.arc(x,y,7,0,7);cx.fill()}
     else{cx.strokeStyle=`rgba(190,235,255,${1-k})`;cx.lineWidth=7*(1-k)+1;cx.lineCap='round';cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo(f.x2,f.y2);cx.stroke();
@@ -420,15 +435,34 @@ function moveBolts(dt){
     if(live)hurtMob(b.m,job().mul);for(const m of near)hurtMob(m,job().mul*.5);
   }
 }
+// 대장 몬스터: 첫 반지는 절반 확률, 그다음부터 10%. 같은 반지는 ★이 오르고, 사냥터마다 올릴 수 있는 ★에 한계가 있다
+function ringDrop(m){
+  const own=[1,2,3,4,5,6].some(i=>S['rg'+i]>0);if(Math.random()>=(own?.1:.5))return;
+  const i=1+Math.floor(Math.random()*6),k='rg'+i,cap=Math.min(10,S.stage+2),r=RINGS[i];
+  sfx('win');fx.push({k:'ring',x:m.x,y:m.y,t:0,d:1.6,c:r.c});
+  if(S[k]>=cap){const g=STAGES[S.stage].gold*30;S.gold+=g;toast(S[k]>=10?`💍 이미 최고인 ${r.n} 대신 골드 ${g}`:`💍 ${r.n}: 더 높은 사냥터에서 강해집니다. 대신 골드 ${g}`);return}
+  S[k]++;if(!S.ring)S.ring=i;
+  toast(S[k]===1?`💍 ${r.n}를 얻었습니다! ${ringD(i,1)}`:`💍 ${r.n} ★${S[k]}! ${ringD(i,S[k])}`);save();
+}
+function openRing(){forgeOpen=true;mg=null;$('forge').hidden=false;renderRing()}
+function renderRing(){
+  $('fp').innerHTML=`<h2>💍 반지 <button data-act="close">나가기</button></h2>
+  <div class="card"><p>대장 몬스터가 가끔 떨어뜨립니다. <b style="font-size:13px;color:#ffd86b">하나만</b> 낄 수 있고 언제든 바꿀 수 있습니다. 같은 반지를 또 얻으면 ★이 오르며, 높은 사냥터일수록 ★을 더 많이 올릴 수 있습니다.</p></div>`
+  +[1,2,3,4,5,6].map(i=>{const r=RINGS[i],l=S['rg'+i],on=S.ring===i;
+    return `<div class="card" style="${l?'':'opacity:.55;'}${on?'outline:2px solid #ffd86b':''}"><b><span class="dot" style="background:${r.c};width:14px;height:14px"></span>${r.n}</b> <span style="color:#ffd86b;font-size:12px">${l?stars(l):'아직 없음'}</span>
+    <p>${ringD(i,Math.max(1,l))}${l&&l<10?` → 다음 ★: ${ringD(i,l+1)}`:''}</p>${l?`<div class="btns"><button data-act="ring" data-v="${i}" class="${on?'':'on'}">${on?'빼기':'끼기'}</button></div>`:''}</div>`}).join('');
+}
 function kill(m){
   const st=STAGES[S.stage],k=m.boss?8:1;
   mobs.splice(mobs.indexOf(m),1);
-  S.gold+=st.gold*k;S.kills++;stageKills++;
-  fl(m.x,m.y-10,`+${st.gold*k} 골드`,'#ffd86b');
+  const gd=Math.round(st.gold*k*(1+ringV(5)));if(ringV(3))S.hp=Math.min(maxHp(),S.hp+maxHp()*ringV(3));
+  S.gold+=gd;S.kills++;stageKills++;
+  fl(m.x,m.y-10,`+${gd} 골드`,'#ffd86b');
   if(m.boss||Math.random()<0.12){if(S.potion<9){S.potion++;fl(m.x,m.y-30,'🧪 물약','#9ff')}}
   gainExp(st.exp*k);
   if(m.boss)toast('대장 몬스터를 물리쳤습니다!');
   else timers.push({t:2,f:()=>spawnMob(false)});
+  if(m.boss)ringDrop(m);
   questAdd(1,S.stage,1);if(m.boss)questAdd(2,S.stage,1);
   if(stageKills%10===0&&!mobs.some(x=>x.boss)){timers.push({t:1,f:()=>{spawnMob(true);sfx('boss');toast('⚠️ 대장 몬스터 등장!')}})}
 }
@@ -506,7 +540,7 @@ function update(dt){
         if(risky(best.tier)&&!riskHit(best)){hud();return}
         best.hp-=S.pick;
         if(best.hp<=0){nodes.splice(nodes.indexOf(best),1);sfx('ore');if(P.mark===best)P.mark=null;
-          const q=Math.random()<(.25+.005*S.mlv)?2:1;S.ore[best.tier]+=q;if(!best.paid)gainMine(ORE_XP[best.tier]);
+          const q=Math.random()<(.25+.005*S.mlv+ringV(6))?2:1;S.ore[best.tier]+=q;if(!best.paid)gainMine(ORE_XP[best.tier]);
           fl(best.x,best.y-20,`${ORES[best.tier].n} 광석 +${q}`,ORES[best.tier].c);
           timers.push({t:4,f:spawnNode});questAdd(0,best.tier,q);hud()}
       }
@@ -846,6 +880,7 @@ function checkCode(){
 }
 function applyCode(){if(!pending)return;Object.assign(S,pending);pending=null;fixState();setMode('town');closeForge();toast(`이어서 시작합니다! 캐릭터 Lv.${S.lvl}`)}
 function fixState(){
+  for(let i=1;i<=6;i++)S['rg'+i]=Math.min(10,S['rg'+i]);if(!RINGS[S.ring]||!S['rg'+S.ring])S.ring=0;
   if(!JOBS[S.job])S.job=0;
   for(let i=0;i<3;i++)if(S['qs'+i]!==1||S['qn'+i]<1||S['qt'+i]>=(i?STAGES.length:ORES.length)){S['qs'+i]=0;S['qp'+i]=0}
   if(S.stage>=STAGES.length||S.lvl<STAGES[S.stage].req)S.stage=0;if(S.floor>LAST||S.pick<S.floor+1)S.floor=0;
@@ -962,6 +997,7 @@ $('forge').addEventListener('click',e=>{
   else if(a==='back')renderForge();
   else if(a==='qtake'||a==='qdrop'||a==='qclaim')questAct(a);
   else if(a==='job')pickJob(+b.dataset.v);
+  else if(a==='ring'){const i=+b.dataset.v;S.ring=S.ring===i?0:i;sfx('coin');save();hud();renderRing()}
   else if(a==='copy')copyCode();
   else if(a==='check')checkCode();
   else if(a==='apply')applyCode();
@@ -992,7 +1028,7 @@ cv.addEventListener('pointerdown',e=>{drag=true;pt(e);
 cv.addEventListener('pointermove',e=>{if(drag)pt(e)});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>drag=false);
 $('prev').onclick=()=>zoneMove(-1);$('next').onclick=()=>zoneMove(1);
-$('bPot').onclick=usePotion;$('bSave').onclick=openSave;$('bMute').textContent=mute?'🔇':'🔊';$('bMute').onclick=()=>setMute(!mute);
+$('bPot').onclick=usePotion;$('bSave').onclick=openSave;$('bRing').onclick=openRing;$('bMute').textContent=mute?'🔇':'🔊';$('bMute').onclick=()=>setMute(!mute);
 $('bSkill').addEventListener('pointerdown',e=>{e.preventDefault();useSkill()});
 $('go').onclick=()=>{S.seen=true;$('intro').hidden=true;save()};
 addEventListener('resize',resize);

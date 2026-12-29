@@ -152,7 +152,9 @@ const ORES=[{n:'구리',c:'#d07a3a'},{n:'철',c:'#a9b6c2'},{n:'은',c:'#e8eef4'}
 const LAST=ORES.length-1;
 const ORE_HP=[3,6,12,20,30,42,56,72,90,110];
 const ORE_LV=[1,11,21,31,41,51,61,71,81,91],ORE_XP=[14,60,130,215,310,420,540,670,810,980],RISK=2; // 광부 레벨보다 RISK 이상 높으면 위험
-const mNeed=()=>Math.round(12*Math.pow(S.mlv,1.5)*slow(S.mlv));
+// 광부는 10레벨까지 10배 느리고, 그 뒤로 차이가 서서히 줄어든다
+const mSlow=l=>1+9*Math.exp(-Math.max(0,l-10)/8);
+const mNeed=()=>Math.round(12*Math.pow(S.mlv,1.5)*slow(S.mlv)*mSlow(S.mlv));
 const risky=t=>ORE_LV[t]-S.mlv>=RISK;
 const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false,arm:0,shd:0,job:0,ring:0,rg1:0,rg2:0,rg3:0,rg4:0,rg5:0,rg6:0,kwin:0,bgold:0,bpot:0,bore:ORES.map(()=>0),bing:ORES.map(()=>0),
  qs0:0,qt0:0,qn0:0,qp0:0,qc0:0, qs1:0,qt1:0,qn1:0,qp1:0,qc1:0, qs2:0,qt2:0,qn2:0,qp2:0,qc2:0};

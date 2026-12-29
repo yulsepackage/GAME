@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://yulsepackage.github.io/GAME/
     steps:
       - uses: actions/checkout@v4
       - name: 게임 파일만 모으기
@@ -28,5 +28,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - id: deployment
+      - id: first
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # 올린 묶음이 늦게 보이는 일시적 오류에 대비해 한 번 더 시도
+      - name: 잠시 기다리기
+        if: steps.first.outcome == 'failure'
+        run: sleep 20
+      - name: 다시 배포
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v4

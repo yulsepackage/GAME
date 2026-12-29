@@ -66,6 +66,19 @@ button:disabled{opacity:.4;cursor:default}
 .res .e{font-size:60px}
 .res h3{font-size:24px;margin:8px 0}
 .hits{text-align:center;font-size:26px;letter-spacing:8px;min-height:36px}
+@media(max-width:480px){#rk{display:none}}
+.slots,.eq{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.slot{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;background:#15121d;border:2px solid #3d3555;border-radius:9px}
+.slot.sel{border-color:#ffd86b;background:#2c2440}
+.slot svg,.slot em{position:absolute;inset:12% 18% 24%;width:64%;height:64%}
+.slot em{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:25px}
+.slot i{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:12px;font-weight:800;text-shadow:0 1px 2px #000,0 0 3px #000}
+.eq span{display:block;text-align:center;font-size:12px;color:#cfc8dc;margin-top:3px}
+.me{display:flex;gap:12px;align-items:center}.me canvas{width:112px;height:112px;flex:none;background:#3b5a3a;border-radius:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin-top:8px;font-size:13px}.stats.one{grid-template-columns:1fr}
+.stats div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #352e48}.stats span{color:#cfc8dc;white-space:nowrap}.stats b{font-size:13px;text-align:right}
+.bh{display:flex;align-items:center;gap:8px}.bh svg,.bh em{width:28px;height:28px;flex:none;font-style:normal;font-size:22px;line-height:28px;text-align:center}.bh span{margin-left:auto;font-size:13px;color:#cfc8dc;text-align:right}.bh span b{font-size:13px}
+.boxc .btns button{font-size:12px;padding:0 2px}
 .card textarea{width:100%;height:96px;resize:none;background:#0f0d15;color:#f3efe6;border:1px solid #4a4266;border-radius:8px;padding:8px;font:16px/1.35 monospace;word-break:break-all;user-select:text;-webkit-user-select:text}
 #toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:rgba(20,16,30,.92);border:2px solid #ffd86b;
   color:#ffd86b;font-weight:800;padding:10px 18px;border-radius:12px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;width:max-content;max-width:90%}
@@ -89,7 +102,7 @@ button:disabled{opacity:.4;cursor:default}
   <div id="hud">
     <div class="row"><span id="lv">Lv.1</span><div class="gauge"><i id="hpb"></i><span id="hpt"></span></div></div>
     <div class="row"><span class="stat" id="xl" style="min-width:56px">경험치</span><div class="gauge"><i id="xpb"></i><span id="xpt"></span></div></div>
-    <div class="row" style="flex-wrap:wrap;gap:4px 6px"><span class="stat" id="st1"></span><span style="flex:1"></span><span class="stat" id="rk" style="color:#ffd86b"></span><span class="stat" id="st2"></span><button id="bPot" aria-label="물약 마시기" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap">🧪 물약</button><button id="bSave" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap" aria-label="저장 옮기기">💾</button><button id="bRing" aria-label="반지" style="padding:5px 8px;font-size:13px">💍</button><button id="bMute" aria-label="소리: 모두, 효과음만, 끄기" style="padding:5px 8px;font-size:13px">🔊</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:4px 6px"><span class="stat" id="st1"></span><span style="flex:1"></span><span class="stat" id="rk" style="color:#ffd86b"></span><span class="stat" id="st2"></span><button id="bPot" aria-label="물약 마시기" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap">🧪 물약</button><button id="bSave" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap" aria-label="저장 옮기기">💾</button><button id="bMe" aria-label="캐릭터 정보" style="padding:5px 8px;font-size:13px">🧑</button><button id="bBag" aria-label="가방" style="padding:5px 8px;font-size:13px">🎒</button><button id="bMute" aria-label="소리: 모두, 효과음만, 끄기" style="padding:5px 8px;font-size:13px">🔊</button></div>
   </div>
   <div id="zone"><button id="prev">◀</button><div id="zname"></div><button id="next">▶</button></div>
   <div id="bag"></div>
@@ -106,7 +119,8 @@ button:disabled{opacity:.4;cursor:default}
     <li><b>🎓 직업</b> — 기사, 마법사, 검객 중 하나를 고릅니다. 사냥터에서 오른쪽 아래 둥근 버튼(스페이스바)으로 필살기를 씁니다.</li>
     <li><b>📜 의뢰</b> — <b style="color:#ffd86b">!</b> 표시가 있는 주민을 누르면 의뢰를 줍니다. 달성하고 돌아오면 보상을 받습니다.</li>
     <li><b>⚔️ 사냥터</b> — 몬스터를 잡아 레벨을 올리고 골드를 모으세요.</li>
-    <li><b>💍 반지</b> — 대장 몬스터가 특별한 능력의 반지를 떨어뜨립니다. 위쪽 💍 버튼에서 낄 수 있습니다. 💾 버튼은 저장 옮기기입니다.</li>
+    <li><b>💍 반지</b> — 대장 몬스터가 특별한 능력의 반지를 떨어뜨립니다. 위쪽 🎒 가방에서 낄 수 있습니다.</li>
+    <li><b>위쪽 버튼</b> — 🧑 캐릭터 정보, 🎒 가방, 💾 저장 옮기기, 🔊 소리. 마을 📦 보관함에는 골드와 광석을 안전하게 넣어 둘 수 있습니다.</li>
     <li><b>⛏️ 광산</b> — 광석을 캐면 광부 레벨(최고 99)이 따로 오릅니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 광부 레벨이 깎입니다!</li>
     <li><b>⚜️ 승급</b> — 레벨은 99까지 있고, 5·15·30·50·75·99에 승급하며 더 강해집니다.</li>
     <li><b>👑 마왕</b> — 마지막 사냥터 마왕성에서 레벨 95부터 마왕에게 도전할 수 있습니다.</li>
@@ -140,7 +154,7 @@ const ORE_HP=[3,6,12,20,30,42,56,72,90,110];
 const ORE_LV=[1,11,21,31,41,51,61,71,81,91],ORE_XP=[14,60,130,215,310,420,540,670,810,980],RISK=2; // 광부 레벨보다 RISK 이상 높으면 위험
 const mNeed=()=>Math.round(12*Math.pow(S.mlv,1.5)*slow(S.mlv));
 const risky=t=>ORE_LV[t]-S.mlv>=RISK;
-const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false,arm:0,shd:0,job:0,ring:0,rg1:0,rg2:0,rg3:0,rg4:0,rg5:0,rg6:0,kwin:0,
+const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false,arm:0,shd:0,job:0,ring:0,rg1:0,rg2:0,rg3:0,rg4:0,rg5:0,rg6:0,kwin:0,bgold:0,bpot:0,bore:ORES.map(()=>0),bing:ORES.map(()=>0),
  qs0:0,qt0:0,qn0:0,qp0:0,qc0:0, qs1:0,qt1:0,qn1:0,qp1:0,qc1:0, qs2:0,qt2:0,qn2:0,qp2:0,qc2:0};
 
 const maxHp=()=>50+20*S.lvl;
@@ -186,7 +200,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(d){
   try{const j=localStorage.getItem(KEY);if(j)Object.assign(S,JSON.parse(j))}catch(e){}
   if(d&&d.lvl)Object.assign(S,d);
-  for(const k of['ore','ingot'])while(S[k].length<ORES.length)S[k].push(0);
+  for(const k of['ore','ingot','bore','bing'])while(S[k].length<ORES.length)S[k].push(0);
   // 예전 저장(v2 이전)의 광부 레벨을 1~99 기준으로 바꾼다
   if(!(S.v>=2)){
     S.mlv=S.mlv>=1?Math.round(1+(S.mlv-1)*10/3):S.pick>1?ORE_LV[Math.min(LAST,S.pick-1)]-1:1;S.mxp=0;S.v=2;
@@ -329,10 +343,10 @@ function spawnNode(){
 function setMode(m,from,king){
   mode=m;kingOn=!!king;zones=[];mobs=[];nodes=[];floats=[];timers=[];bolts=[];fx=[];P.inv=0;stageKills=0;P.tx=P.ty=null;P.mark=null;P.talk=null;
   if(m==='town'){
-    portals=[{fx:.2,fy:.4,to:'mine',l:'⛏️ 광산 입구'},{fx:.8,fy:.4,to:'hunt',l:'⚔️ 사냥터 문'},{fx:.5,fy:.34,to:'forge',l:'🔥 대장간'},{fx:.2,fy:.88,to:'shop',l:'🛒 상점'},{fx:HOUSE.fx,fy:HOUSE.fy,to:'job',l:'🎓 직업 훈련소'}];
+    portals=[{fx:.2,fy:.4,to:'mine',l:'⛏️ 광산 입구'},{fx:.8,fy:.4,to:'hunt',l:'⚔️ 사냥터 문'},{fx:.5,fy:.34,to:'forge',l:'🔥 대장간'},{fx:.2,fy:.88,to:'shop',l:'🛒 상점'},{fx:HOUSE.fx,fy:HOUSE.fy,to:'job',l:'🎓 직업 훈련소'},{fx:.5,fy:.84,to:'box',l:'📦 보관함'}];
     npcs=NPCS.map((n,i)=>({i,e:n.e,lines:n.lines,li:0,hx:n.fx,hy:n.fy,x:n.fx*W,y:n.fy*H,tx:n.fx*W,ty:n.fy*H,wt:1,near:false}));
     const src=portals.find(p=>p.to===from);
-    if(src){const q=pp(src);P.x=q.x;P.y=q.y+64}else{P.x=W/2;P.y=H*.72}
+    if(src){const q=pp(src);P.x=q.x;P.y=q.y+64}else{P.x=W/2;P.y=H*.66}
   }else{npcs=[];portals=[{fx:.5,fy:-1,to:'town',l:'🏠 마을로'}];P.x=W/2;P.y=H-140;
     if(m==='hunt'&&S.stage===STAGES.length-1&&!king)portals.push({fx:.5,fy:.16,to:'king',l:'👑 마왕의 방'})}
   decor=[];for(let i=0;i<46;i++)decor.push({x:Math.random(),y:Math.random(),r:rnd(3,9)});
@@ -508,9 +522,8 @@ function ringDrop(m){
   S[k]++;if(!S.ring)S.ring=i;
   toast(S[k]===1?`💍 ${r.n}를 얻었습니다! ${ringD(i,1)}`:`💍 ${r.n} ★${S[k]}! ${ringD(i,S[k])}`);save();
 }
-function openRing(){forgeOpen=true;mg=null;$('forge').hidden=false;renderRing()}
 function renderRing(){
-  $('fp').innerHTML=`<h2>💍 반지 <button data-act="close">나가기</button></h2>
+  $('fp').innerHTML=`<h2>💍 반지 <button data-act="tobag">가방으로</button></h2>
   <div class="card"><p>대장 몬스터가 가끔 떨어뜨립니다. <b style="font-size:13px;color:#ffd86b">하나만</b> 낄 수 있고 언제든 바꿀 수 있습니다. 같은 반지를 또 얻으면 ★이 오르며, 높은 사냥터일수록 ★을 더 많이 올릴 수 있습니다.</p></div>`
   +[1,2,3,4,5,6].map(i=>{const r=RINGS[i],l=S['rg'+i],on=S.ring===i;
     return `<div class="card" style="${l?'':'opacity:.55;'}${on?'outline:2px solid #ffd86b':''}"><b><span class="dot" style="background:${r.c};width:14px;height:14px"></span>${r.n}</b> <span style="color:#ffd86b;font-size:12px">${l?stars(l):'아직 없음'}</span>
@@ -644,6 +657,7 @@ function update(dt){
       if(p.to==='shop'){openShop();return}
       if(p.to==='job'){openJob();return}
       if(p.to==='king'){openKing();return}
+      if(p.to==='box'){openWin('box');return}
       setMode(p.to,mode);save();return}
     p.in=inn;
   }
@@ -889,6 +903,12 @@ function drawPortals(){
       for(let i=0;i<6;i++){cx.fillStyle=i%2?'#fff':'#e2574c';cx.fillRect(-48+i*16,-70,16,12)}
       cx.font='20px serif';cx.fillStyle='#000';cx.fillText('🧪',0,-20);
       label(p.l,0,-116);
+    }else if(p.to==='box'){
+      gE(0,13,27,6,'rgba(0,0,0,.25)',0);
+      gP([[-22,-6],[22,-6],[22,13],[-22,13]],'#9a6232');gL([[-22,3],[22,3]],'#7a4a22',1.4);
+      gP([[-23,-6],[-23,-13],[-17,-21],[17,-21],[23,-13],[23,-6]],'#b5773d');gL([[-20,-14],[20,-14]],'#8d5a2b',1.4);
+      for(const x of[-15,15])gL([[x,-20],[x,12]],'#d9a83a',4);gL([[-22,-6],[22,-6]],'#d9a83a',3);
+      gE(0,-4,5,6,'#ffd23f');gE(0,-4,1.3,2.2,INK,0);label(p.l,0,-34);
     }else if(p.to==='mine'){
       cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(0,2,54,9,0,0,7);cx.fill();
       cx.fillStyle='#77717f';cx.beginPath();cx.moveTo(-52,2);cx.lineTo(-40,-34);cx.lineTo(-12,-54);cx.lineTo(22,-50);cx.lineTo(46,-26);cx.lineTo(52,2);cx.closePath();cx.fill();
@@ -966,7 +986,7 @@ function hud(){
   const mn=mode==='mine';$('xl').textContent=mn?`⛏️ 광부 Lv.${S.mlv}`:'경험치';$('xl').style.color=mn?'#ffb35c':'';
   if(mn){$('xpb').style.width=(S.mxp/mNeed()*100)+'%';$('xpt').textContent=S.mlv>=MAXLV?'광부 최고 레벨':`광부 경험치 ${S.mxp} / ${mNeed()}`;if(S.mlv>=MAXLV)$('xpb').style.width='100%'}
   $('st1').textContent=`🗡️ ${wName(S.wpn)} +${S.wpn} · 공격력 ${atk()}${S.arm?` · 🥋+${S.arm}`:''}${S.shd?` · 🛡️+${S.shd}`:''}`;
-  $('st2').textContent=`💰 ${S.gold}`;
+  $('st2').textContent=`💰 ${num(S.gold)}`;
   $('bPot').textContent=`🧪 ${S.potion}`;
   if(mode==='town'){$('zname').textContent=`🏠 마을 · ⛏️ 광부 Lv.${S.mlv}`;$('bag').textContent='주민을 누르면 의뢰를 받습니다. 건물과 입구는 걸어가면 들어갑니다.'}
   else if(kingOn){$('zname').textContent='👑 마왕의 방';$('bag').textContent='빨간 자리를 피하세요! 아래쪽 문으로 나가면 도망칠 수 있습니다.'}
@@ -1002,6 +1022,67 @@ function renderShop(){
     <div class="btns"><button data-act="sell" data-k="${k}" data-t="${i}" data-n="1">1개 팔기</button>
     <button data-act="sell" data-k="${k}" data-t="${i}" data-n="${n}">전부 팔기 (+${pr*n})</button></div></div>`}});
   if(!any)h+=`<div class="card"><p>팔 물건이 없습니다. 광산에서 광석을 캐 오세요.</p></div>`;
+  $('fp').innerHTML=h;
+}
+/* ---------- 가방, 캐릭터 정보, 보관함 ---------- */
+const icoOre=t=>`<svg viewBox="0 0 32 32"><path d="M4 26 7 12 15 5 25 8 29 19 26 27Z" fill="#77717f" stroke="#2a2030" stroke-width="1.5"/><path d="M15 5 25 8 19 14 10 13Z" fill="#9a93a3"/><g fill="${ORES[t].c}" stroke="#2a2030" stroke-width=".8"><circle cx="12" cy="19" r="3.6"/><circle cx="21" cy="17" r="3"/><circle cx="18" cy="23.5" r="2.6"/></g></svg>`;
+const icoIng=t=>`<svg viewBox="0 0 32 32"><path d="M3 25 7 14H25L29 25Z" fill="${ORES[t].c}" stroke="#2a2030" stroke-width="1.5"/><path d="M7 14 10 9H22L25 14Z" fill="${ORES[t].c}" stroke="#2a2030" stroke-width="1.5"/><path d="M10 9H22L25 14H7Z" fill="#fff" opacity=".4"/></svg>`;
+const icoRing=i=>`<svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8.5" fill="none" stroke="#2a2030" stroke-width="6"/><circle cx="16" cy="19" r="8.5" fill="none" stroke="#ffd23f" stroke-width="3.6"/><circle cx="16" cy="8" r="4.6" fill="${RINGS[i].c}" stroke="#2a2030" stroke-width="1.5"/></svg>`;
+const num=n=>n>=1e8?Math.floor(n/1e7)/10+'억':n>=1e5?Math.floor(n/1e3)/10+'만':n.toLocaleString();
+let winOn='',sel='';
+function openWin(k){if(mg||endOn)return;winOn=k;sel='';forgeOpen=true;P.tx=P.ty=null;drag=false;for(const x in keys)keys[x]=false;$('forge').hidden=false;$('forge').scrollTop=0;renderWin()}
+const renderWin=()=>winOn==='bag'?renderBag():winOn==='me'?renderMe():renderBox();
+function slot(id,ico,n,name){return `<button class="slot ${sel===id?'sel':''}" data-act="item" data-v="${id}" aria-label="${name}">${ico}${n===''?'':`<i>${n}</i>`}</button>`}
+// 고른 칸의 설명
+function itemInfo(id){
+  const [k,t]=[id.split('-')[0],+id.split('-')[1]],o=ORES[t];
+  if(k==='wpn')return[`🗡️ ${wName(S.wpn)} +${S.wpn}`,`무기 공격력 ${wAtk(S.wpn)}`];
+  if(k==='arm'||k==='shd')return[`${GEAR[k].e} ${gName(k,S[k])}`,S[k]?GEAR[k].eff(S[k]):'대장간에서 만들 수 있습니다.'];
+  if(k==='pick')return[`⛏️ 곡괭이 ${S.pick}단계`,`광산 ${Math.min(ORES.length,S.pick)}층까지 들어갈 수 있습니다.`];
+  if(k==='ring')return S.ring?[`💍 ${RINGS[S.ring].n} ★${S['rg'+S.ring]}`,ringD(S.ring,S['rg'+S.ring]),'<button data-act="rings" class="on">반지 바꾸기</button>']:['💍 반지 없음','대장 몬스터가 가끔 떨어뜨립니다.','<button data-act="rings">반지 보기</button>'];
+  if(k==='pot')return[`🧪 물약 ${S.potion}개`,'체력을 절반 회복합니다. 9개까지 들고 다닐 수 있습니다.',`<button data-act="drink" class="on" ${S.potion&&S.hp<maxHp()?'':'disabled'}>마시기</button>`];
+  if(k==='ore')return[`${o.n} 광석 ${S.ore[t]}개`,`대장간에서 3개를 녹이면 주괴 1개가 됩니다. 상점에서 1개에 ${SELL_O[t]} 골드입니다.`];
+  return[`${o.n} 주괴 ${S.ingot[t]}개`,`무기·갑옷·방패·곡괭이를 만드는 재료입니다. 상점에서 1개에 ${SELL_I[t]} 골드입니다.`];
+}
+function renderBag(){
+  const E=(id,ico,n,name)=>`<div>${slot(id,ico,n,name)}<span>${name}</span></div>`,em=e=>`<em>${e}</em>`,L=[];
+  if(S.potion)L.push(slot('pot',em('🧪'),S.potion,'물약'));
+  for(const [k,f,n] of[['ore',icoOre,'광석'],['ingot',icoIng,'주괴']])ORES.forEach((o,i)=>{if(S[k][i]>0)L.push(slot(k+'-'+i,f(i),num(S[k][i]),o.n+' '+n))});
+  const cnt=L.length;while(L.length<15||L.length%5)L.push('<div class="slot"></div>');
+  const d=sel?itemInfo(sel):null;
+  $('fp').innerHTML=`<h2>🎒 가방 <button data-act="close">나가기</button></h2>
+  <div class="card"><b>착용 중</b><div class="eq">${E('wpn',em('🗡️'),'+'+S.wpn,'무기')}${E('arm',em('🥋'),S.arm?'+'+S.arm:'','갑옷')}${E('shd',em('🛡️'),S.shd?'+'+S.shd:'','방패')}${E('pick',em('⛏️'),S.pick,'곡괭이')}${E('ring',S.ring?icoRing(S.ring):em('·'),S.ring?'★'+S['rg'+S.ring]:'','반지')}</div></div>
+  <div class="card" style="min-height:96px">${d?`<b>${d[0]}</b><p>${d[1]}</p>${d[2]?`<div class="btns">${d[2]}</div>`:''}`:'<p>칸을 누르면 설명이 나옵니다.</p>'}</div>
+  <div class="card"><b>소지품</b> <span style="float:right;color:#ffd86b;font-weight:700">💰 ${S.gold.toLocaleString()}</span><div class="slots">${L.join('')}</div>${cnt?'':'<p>아직 비어 있습니다. 광산에서 광석을 캐 보세요.</p>'}</div>`;
+}
+function renderMe(){
+  const j=job(),cut=1-(1-armCut(S.arm))*j.def,pc=v=>(v*100).toFixed(1).replace('.0','')+'%',row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`,nr=RANKS[rank()+1];
+  $('fp').innerHTML=`<h2>🧑 캐릭터 정보 <button data-act="close">나가기</button></h2>
+  <div class="card me"><canvas id="face"></canvas><div><b style="font-size:20px;color:#ffd86b">Lv.${S.lvl} ${j.n}</b><p>⚜️ ${RANKS[rank()].n}${S.kwin?' · 👑 마왕을 물리친 자':''}</p>
+  <p>${S.lvl>=MAXLV?'최고 레벨입니다':`경험치 ${pc(S.exp/need())} 모음`}${nr?`<br>다음 승급: ${nr.n} (레벨 ${nr.l})`:''}</p></div></div>
+  <div class="card"><b>능력치</b><div class="stats">${row('체력',`${Math.ceil(S.hp)} / ${maxHp()}`)}${row('공격력',atk().toLocaleString())}${row('치명타 확률',pc(Math.min(1,j.crit+ringV(2))))}${row('치명타 피해',j.cm+'배')}${row('공격 속도',`1초에 ${(1/j.cd).toFixed(1)}번`)}${row('받는 피해',(cut>=0?'-':'+')+pc(Math.abs(cut)))}${row('막을 확률',pc(shdBlock(S.shd)))}${row('피할 확률',pc(j.dodge))}</div>${j.sk?`<p>${j.sk.e} 필살기 <b style="font-size:13px;color:#ffd86b">${j.sk.n}</b> · ${+(j.sk.cd*(1-ringV(4))).toFixed(1)}초마다</p>`:''}</div>
+  <div class="card"><b>장비</b><div class="stats one">${row('무기',`${wName(S.wpn)} +${S.wpn}`)}${row('갑옷',gName('arm',S.arm))}${row('방패',gName('shd',S.shd))}${row('곡괭이',S.pick+'단계')}${row('반지',S.ring?`${RINGS[S.ring].n} ★${S['rg'+S.ring]}`:'없음')}</div></div>
+  <div class="card"><b>기록</b><div class="stats one">${row('광부 레벨',`Lv.${S.mlv}${S.mlv>=MAXLV?'':` (${pc(S.mxp/mNeed())})`}`)}${row('물리친 몬스터',S.kills.toLocaleString()+'마리')}${row('들어준 의뢰',S.qc0+S.qc1+S.qc2+'번')}${row('마왕 격파',S.kwin+'번')}${row('가진 골드',(S.gold+S.bgold).toLocaleString()+(S.bgold?` (보관 ${S.bgold.toLocaleString()})`:''))}</div></div>`;
+  const c=$('face'),d=window.devicePixelRatio||1,main=cx,q=[P.x,P.y,P.face,P.hurt,P.swing,mode];c.width=c.height=Math.round(112*d);cx=c.getContext('2d');cx.setTransform(d*2.1,0,0,d*2.1,0,0);
+  try{P.x=26;P.y=33;P.lx=P.x;P.ly=P.y;P.face=1;P.hurt=P.swing=0;mode='town';drawPlayer()}finally{cx=main;[P.x,P.y,P.face,P.hurt,P.swing,mode]=q;P.lx=P.x;P.ly=P.y}
+}
+// 보관함: 가방 칸 이름 → 보관 칸 이름
+const BOX={gold:'bgold',potion:'bpot',ore:'bore',ingot:'bing'};
+function boxMove(k,t,n){
+  const b=BOX[k],arr=Array.isArray(S[k]),bag=arr?S[k][t]:S[k],box=arr?S[b][t]:S[b];
+  n=n>0?Math.min(n,bag):-Math.min(-n,box,k==='potion'?Math.max(0,9-bag):Infinity);
+  if(!n)return 0;
+  if(arr){S[k][t]-=n;S[b][t]+=n}else{S[k]-=n;S[b]+=n}
+  return n;
+}
+function renderBox(){
+  const big=1e15,B=(k,t,n,x,off)=>`<button data-act="box" data-k="${k}" data-t="${t}" data-n="${n}" ${off?'disabled':''}>${x}</button>`;
+  const card=(k,t,ico,name,a,b,u,note)=>`<div class="card boxc"><div class="bh">${ico}<b>${name}</b><span>가방 <b>${a.toLocaleString()}</b> · 보관 <b style="color:#ffd86b">${b.toLocaleString()}</b></span></div>${note?`<p>${note}</p>`:''}<div class="btns">${B(k,t,u,num(u)+' 넣기',a<1)}${B(k,t,big,'전부 넣기',a<1)}${B(k,t,-u,num(u)+' 빼기',b<1||(k==='potion'&&a>=9))}${B(k,t,-big,'전부 빼기',b<1||(k==='potion'&&a>=9))}</div></div>`;
+  let h=`<h2>📦 보관함 <button data-act="close">나가기</button></h2>
+  <div class="card"><p>보관한 골드는 <b style="font-size:13px;color:#ffd86b">쓰러져도 잃지 않습니다.</b> 대장간과 상점에서는 가방에 있는 것만 쓸 수 있습니다.</p>
+  <div class="btns"><button data-act="boxall" data-n="1" class="on">광석·주괴 모두 넣기</button><button data-act="boxall" data-n="-1">광석·주괴 모두 빼기</button></div></div>`
+  +card('gold',0,'<em>💰</em>','골드',S.gold,S.bgold,1000)+card('potion',0,'<em>🧪</em>','물약',S.potion,S.bpot,1,'가방에는 9개까지 담을 수 있습니다.');
+  for(const [k,f,n] of[['ingot',icoIng,'주괴'],['ore',icoOre,'광석']])ORES.forEach((o,i)=>{const a=S[k][i],b=S[BOX[k]][i];if(a+b>0)h+=card(k,i,f(i),o.n+' '+n,a,b,10)});
   $('fp').innerHTML=h;
 }
 /* ---------- 저장 옮기기 ---------- */
@@ -1064,10 +1145,10 @@ function fixState(){
   if(S.stage>=STAGES.length||S.lvl<STAGES[S.stage].req)S.stage=0;if(S.floor>LAST||S.pick<S.floor+1)S.floor=0;
   if(!(S.hp>0))S.hp=maxHp();S.hp=Math.min(S.hp,maxHp());
 }
-function closeForge(){forgeOpen=false;mg=null;$('forge').hidden=true;hud();save()}
+function closeForge(){forgeOpen=false;winOn='';mg=null;$('forge').hidden=true;hud();save()}
 function needLine(c){
   const a=S.ingot[c.tier]>=c.n,b=S.gold>=c.gold;
-  return `<p>필요한 재료: <span class="need ${a?'ok':'no'}">${dot(c.tier)}${ORES[c.tier].n} 주괴 ${c.n}개 (보유 ${S.ingot[c.tier]})</span> · <span class="need ${b?'ok':'no'}">골드 ${c.gold} (보유 ${S.gold})</span></p>`;
+  return `<p>필요한 재료: <span class="need ${a?'ok':'no'}">${dot(c.tier)}${ORES[c.tier].n} 주괴 ${c.n}개 (보유 ${S.ingot[c.tier]}${S.bing[c.tier]?` · 보관함 ${S.bing[c.tier]}`:''})</span> · <span class="need ${b?'ok':'no'}">골드 ${c.gold} (보유 ${S.gold})</span></p>`;
 }
 function renderForge(){
   let h=`<h2>🔥 대장간 <button data-act="close">나가기</button></h2>
@@ -1178,6 +1259,12 @@ $('forge').addEventListener('click',e=>{
   else if(a==='ring'){const i=+b.dataset.v;S.ring=S.ring===i?0:i;sfx('coin');save();hud();renderRing()}
   else if(a==='king'){if(S.lvl>=KING.lv){$('forge').hidden=true;forgeOpen=false;setMode('hunt',null,true);sfx('boss');toast('👑 마왕이 나타났습니다! 빨간 자리를 피하세요')}}
   else if(a==='ending')openEnding();
+  else if(a==='item'){sel=sel===b.dataset.v?'':b.dataset.v;renderBag()}
+  else if(a==='tobag')openWin('bag');
+  else if(a==='rings'){winOn='';$('forge').scrollTop=0;renderRing()}
+  else if(a==='drink'){usePotion();if(!S.potion)sel='';save();renderBag()}
+  else if(a==='box'){if(boxMove(b.dataset.k,+b.dataset.t,+b.dataset.n)){sfx('coin');save();hud()}renderBox()}
+  else if(a==='boxall'){let m=0;for(const k of['ore','ingot'])ORES.forEach((o,i)=>{if(boxMove(k,i,+b.dataset.n*1e15))m++});if(m){sfx('coin');save()}else toast(+b.dataset.n>0?'넣을 광석이나 주괴가 없습니다':'뺄 광석이나 주괴가 없습니다');renderBox()}
   else if(a==='copy')copyCode();
   else if(a==='check')checkCode();
   else if(a==='apply')applyCode();
@@ -1196,6 +1283,11 @@ addEventListener('keydown',e=>{
     else if(mode==='town'&&!forgeOpen&&!e.repeat&&$('intro').hidden)P.talk=npcs.find(n=>n.near)||null;
     else if(mode==='mine'&&!forgeOpen&&!e.repeat)P.mark=nodes.map(n=>({n,d:Math.hypot(n.x-P.x,n.y-P.y)})).filter(o=>o.d<54).sort((a,b)=>a.d-b.d).map(o=>o.n)[0]||null;
     return}
+  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&$('intro').hidden&&!endOn){
+    const w=e.code==='KeyI'?'bag':e.code==='KeyC'?'me':'';
+    if(w&&(!forgeOpen||winOn)){if(winOn===w)closeForge();else openWin(w);return}
+    if(e.key==='Escape'&&winOn){closeForge();return}
+  }
   const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(k.startsWith('Arrow'))e.preventDefault();
 });
 addEventListener('keyup',e=>{if(e.code==='Space'&&mg&&mg.type==='smelt')mg.hold=false;const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
@@ -1208,7 +1300,7 @@ cv.addEventListener('pointerdown',e=>{drag=true;pt(e);
 cv.addEventListener('pointermove',e=>{if(drag)pt(e)});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>drag=false);
 $('prev').onclick=()=>zoneMove(-1);$('next').onclick=()=>zoneMove(1);
-$('bPot').onclick=usePotion;$('bSave').onclick=openSave;$('bRing').onclick=openRing;$('endGo').onclick=closeEnding;$('bMute').textContent=sndIcon();$('bMute').onclick=()=>setSound(mute?0:nomus?1:2);
+$('bPot').onclick=usePotion;$('bSave').onclick=openSave;$('bMe').onclick=()=>openWin('me');$('bBag').onclick=()=>openWin('bag');$('endGo').onclick=closeEnding;$('bMute').textContent=sndIcon();$('bMute').onclick=()=>setSound(mute?0:nomus?1:2);
 $('bSkill').addEventListener('pointerdown',e=>{e.preventDefault();useSkill()});
 $('go').onclick=()=>{S.seen=true;$('intro').hidden=true;save()};
 addEventListener('resize',resize);

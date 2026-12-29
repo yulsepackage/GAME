@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>대장장이 용사</title>
-<meta name="claude:search" content="대장장이 용사는 사냥으로 레벨을 올리고, 광산에서 광석을 캐서 직접 제련하고 망치질로 무기를 강화하는 한국어 롤플레잉 게임입니다. 마을에서 시작해 광산 입구와 사냥터 문으로 걸어 들어가며, 화면을 누르거나 방향키로 움직이면 자동으로 공격하고 채굴합니다. 제련과 강화는 타이밍을 맞추는 미니게임으로 진행되고, 레벨이 오르면 기사로 승급합니다. 광부 레벨은 따로 오르며, 너무 높은 레벨의 광물을 두드리면 깎입니다. RPG, 채굴 게임, 강화 게임.">
+<meta name="claude:search" content="대장장이 용사는 사냥으로 레벨을 올리고, 광산에서 광석을 캐서 직접 제련하고 망치질로 무기를 강화하는 한국어 롤플레잉 게임입니다. 마을에서 시작해 광산 입구와 사냥터 문으로 걸어 들어가며, 화면을 누르거나 방향키로 움직이면 자동으로 공격하고 채굴합니다. 제련과 강화는 타이밍을 맞추는 미니게임으로 진행되고, 레벨이 오르면 기사로 승급합니다. 광부 레벨은 따로 오르며, 너무 높은 레벨의 광물을 두드리면 깎입니다. 진행 상황을 코드로 복사해 다른 기기에서 이어 할 수 있습니다. RPG, 채굴 게임, 강화 게임.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#15131c;color:#f3efe6;
@@ -61,6 +61,7 @@ button:disabled{opacity:.4;cursor:default}
 .res .e{font-size:60px}
 .res h3{font-size:24px;margin:8px 0}
 .hits{text-align:center;font-size:26px;letter-spacing:8px;min-height:36px}
+.card textarea{width:100%;height:96px;resize:none;background:#0f0d15;color:#f3efe6;border:1px solid #4a4266;border-radius:8px;padding:8px;font:16px/1.35 monospace;word-break:break-all;user-select:text;-webkit-user-select:text}
 #toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:rgba(20,16,30,.92);border:2px solid #ffd86b;
   color:#ffd86b;font-weight:800;padding:10px 18px;border-radius:12px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:90%}
 #intro .panel{padding-top:8vh;text-align:center}
@@ -74,7 +75,7 @@ button:disabled{opacity:.4;cursor:default}
   <div id="hud">
     <div class="row"><span id="lv">Lv.1</span><div class="gauge"><i id="hpb"></i><span id="hpt"></span></div></div>
     <div class="row"><span class="stat" id="xl" style="min-width:56px">경험치</span><div class="gauge"><i id="xpb"></i><span id="xpt"></span></div></div>
-    <div class="row" style="flex-wrap:wrap;row-gap:4px"><span class="stat" id="st1"></span><span style="flex:1"></span><span class="stat" id="rk" style="color:#ffd86b"></span><span class="stat" id="st2"></span><button id="bPot" style="padding:5px 10px;font-size:13px;font-weight:700;white-space:nowrap">🧪 물약</button></div>
+    <div class="row" style="flex-wrap:wrap;row-gap:4px"><span class="stat" id="st1"></span><span style="flex:1"></span><span class="stat" id="rk" style="color:#ffd86b"></span><span class="stat" id="st2"></span><button id="bPot" style="padding:5px 10px;font-size:13px;font-weight:700;white-space:nowrap">🧪 물약</button><button id="bSave" style="padding:5px 10px;font-size:13px;font-weight:700;white-space:nowrap">💾 저장</button></div>
   </div>
   <div id="zone"><button id="prev">◀</button><div id="zname"></div><button id="next">▶</button></div>
   <div id="bag"></div>
@@ -492,6 +493,53 @@ function renderShop(){
   if(!any)h+=`<div class="card"><p>팔 물건이 없습니다. 광산에서 광석을 캐 오세요.</p></div>`;
   $('fp').innerHTML=h;
 }
+/* ---------- 저장 옮기기 ---------- */
+const sum=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
+function makeCode(){const b=btoa(JSON.stringify(S));return `FH1.${sum(b)}.${b}`}
+// 코드가 올바르면 정리된 저장 내용을, 아니면 null을 돌려준다
+function readCode(t){
+  const m=/^FH1\.([0-9a-z]+)\.([A-Za-z0-9+/=]+)$/.exec(t.replace(/\s+/g,''));
+  if(!m||sum(m[2])!==m[1])return null;
+  try{
+    const d=JSON.parse(atob(m[2])),o={},num=v=>Number.isFinite(v)&&v>=0?v:0;
+    for(const k in S){
+      if(Array.isArray(S[k]))o[k]=ORES.map((_,i)=>Math.floor(num((d[k]||[])[i])));
+      else if(k==='seen')o[k]=true;
+      else o[k]=k==='hp'?num(d[k]):Math.floor(num(d[k]));
+    }
+    o.lvl=Math.min(MAXLV,Math.max(1,o.lvl));o.mlv=Math.min(MAXLV,Math.max(1,o.mlv));o.pick=Math.max(1,o.pick);o.v=S.v;
+    return o;
+  }catch(e){return null}
+}
+let pending=null;
+const brief=o=>`캐릭터 Lv.${o.lvl} · 광부 Lv.${o.mlv} · ${wName(o.wpn)} +${o.wpn} · 골드 ${o.gold}`;
+function openSave(){forgeOpen=true;mg=null;pending=null;save();$('forge').hidden=false;renderSave()}
+function renderSave(){
+  $('fp').innerHTML=`<h2>💾 저장 옮기기 <button data-act="close">나가기</button></h2>
+  <div class="card"><b>1. 내보내기</b><p>지금 진행 상황: ${brief(S)}<br>아래 코드를 복사해서 카카오톡이나 메모에 붙여 두세요.</p>
+  <textarea id="codeOut" readonly></textarea><div class="btns"><button data-act="copy">📋 코드 복사</button></div></div>
+  <div class="card"><b>2. 이어 하기</b><p>다른 주소나 기기에서 복사한 코드를 붙여넣으세요.</p>
+  <textarea id="codeIn" placeholder="여기에 코드 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <div class="btns"><button data-act="check">불러오기</button></div><div id="codeMsg"></div></div>
+  <div class="card"><p>진행 상황은 이 기기에 자동으로 저장됩니다. 코드는 복사한 순간의 기록이라, 더 플레이한 뒤 옮기려면 다시 복사해야 합니다.</p></div>`;
+  $('codeOut').value=makeCode();
+}
+function copyCode(){
+  const t=$('codeOut'),ok=()=>toast('코드를 복사했습니다'),old=()=>{t.focus();t.select();let r=false;try{r=document.execCommand('copy')}catch(e){}r?ok():toast('자동 복사가 안 됩니다. 선택된 코드를 길게 눌러 복사하세요')};
+  try{navigator.clipboard.writeText(t.value).then(ok,old)}catch(e){old()}
+}
+function checkCode(){
+  pending=readCode($('codeIn').value);
+  $('codeMsg').innerHTML=pending?`<p>불러올 기록: <b style="font-size:14px;color:#8be28b">${brief(pending)}</b></p>
+  <p style="color:#ff8d8d">이 기기의 지금 기록(${brief(S)})은 지워지고 바뀝니다.</p>
+  <div class="btns"><button data-act="apply" class="on">바꾸고 이어 하기</button><button data-act="cancel">취소</button></div>`
+  :'<p style="color:#ff8d8d">코드가 올바르지 않습니다. 처음부터 끝까지 빠짐없이 복사했는지 확인해 주세요.</p>';
+}
+function applyCode(){if(!pending)return;Object.assign(S,pending);pending=null;fixState();setMode('town');closeForge();toast(`이어서 시작합니다! 캐릭터 Lv.${S.lvl}`)}
+function fixState(){
+  if(S.stage>=STAGES.length||S.lvl<STAGES[S.stage].req)S.stage=0;if(S.floor>LAST||S.pick<S.floor+1)S.floor=0;
+  if(!(S.hp>0))S.hp=maxHp();S.hp=Math.min(S.hp,maxHp());
+}
 function closeForge(){forgeOpen=false;mg=null;$('forge').hidden=true;hud();save()}
 function needLine(c){
   const a=S.ingot[c.tier]>=c.n,b=S.gold>=c.gold;
@@ -593,6 +641,10 @@ $('forge').addEventListener('click',e=>{
   if(a==='close')closeForge();
   else if(a==='tab'){fTab=b.dataset.v;renderForge()}
   else if(a==='back')renderForge();
+  else if(a==='copy')copyCode();
+  else if(a==='check')checkCode();
+  else if(a==='apply')applyCode();
+  else if(a==='cancel'){pending=null;$('codeMsg').innerHTML=''}
   else if(a==='buy'){if(S.gold>=POT&&S.potion<9){S.gold-=POT;S.potion++}renderShop()}
   else if(a==='sell'){const k=b.dataset.k,t=+b.dataset.t,n=Math.min(+b.dataset.n,S[k][t]);if(n>0){S[k][t]-=n;S.gold+=n*(k==='ore'?SELL_O:SELL_I)[t]}renderShop()}
   else if(a==='smelt')startSmelt(+b.dataset.t,+b.dataset.n);
@@ -601,6 +653,7 @@ $('forge').addEventListener('click',e=>{
 
 /* ---------- 조작 ---------- */
 addEventListener('keydown',e=>{
+  if(e.target.tagName==='TEXTAREA')return;
   if(e.code==='Space'){e.preventDefault();if(mg&&mg.type==='smelt')mg.hold=true;else if(mg&&!e.repeat)strike();
     else if(mode==='mine'&&!forgeOpen&&!e.repeat)P.mark=nodes.map(n=>({n,d:Math.hypot(n.x-P.x,n.y-P.y)})).filter(o=>o.d<54).sort((a,b)=>a.d-b.d).map(o=>o.n)[0]||null;
     return}
@@ -615,7 +668,7 @@ cv.addEventListener('pointerdown',e=>{drag=true;pt(e);
 cv.addEventListener('pointermove',e=>{if(drag)pt(e)});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>drag=false);
 $('prev').onclick=()=>zoneMove(-1);$('next').onclick=()=>zoneMove(1);
-$('bPot').onclick=usePotion;
+$('bPot').onclick=usePotion;$('bSave').onclick=openSave;
 $('go').onclick=()=>{S.seen=true;$('intro').hidden=true;save()};
 addEventListener('resize',resize);
 
@@ -628,9 +681,7 @@ function frame(t){
   draw();requestAnimationFrame(frame);
 }
 function start(d){
-  load(d);
-  if(S.stage>=STAGES.length||S.lvl<STAGES[S.stage].req)S.stage=0;if(S.floor>LAST||S.pick<S.floor+1)S.floor=0;
-  if(!(S.hp>0))S.hp=maxHp();
+  load(d);fixState();
   resize();setMode('town');$('intro').hidden=!!S.seen;
   try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(()=>S)}catch(e){}
   requestAnimationFrame(frame);

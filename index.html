@@ -80,7 +80,7 @@ button:disabled{opacity:.4;cursor:default}
   <div id="hud">
     <div class="row"><span id="lv">Lv.1</span><div class="gauge"><i id="hpb"></i><span id="hpt"></span></div></div>
     <div class="row"><span class="stat" id="xl" style="min-width:56px">경험치</span><div class="gauge"><i id="xpb"></i><span id="xpt"></span></div></div>
-    <div class="row" style="flex-wrap:wrap;row-gap:4px"><span class="stat" id="st1"></span><span style="flex:1"></span><span class="stat" id="rk" style="color:#ffd86b"></span><span class="stat" id="st2"></span><button id="bPot" aria-label="물약 마시기" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap">🧪 물약</button><button id="bSave" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap">💾 저장</button></div>
+    <div class="row" style="flex-wrap:wrap;row-gap:4px"><span class="stat" id="st1"></span><span style="flex:1"></span><span class="stat" id="rk" style="color:#ffd86b"></span><span class="stat" id="st2"></span><button id="bPot" aria-label="물약 마시기" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap">🧪 물약</button><button id="bSave" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap">💾 저장</button><button id="bMute" aria-label="소리 켜고 끄기" style="padding:5px 8px;font-size:13px">🔊</button></div>
   </div>
   <div id="zone"><button id="prev">◀</button><div id="zname"></div><button id="next">▶</button></div>
   <div id="bag"></div>
@@ -171,6 +171,48 @@ function load(d){
   S.lvl=Math.min(MAXLV,S.lvl);S.mlv=Math.min(MAXLV,S.mlv);
 }
 
+/* ---------- 소리: 파일 없이 브라우저가 직접 만든다 ---------- */
+let AC=null,out=null,nbuf=null,mute=false;const lastS={};
+try{mute=localStorage.getItem('forgehero_mute')==='1'}catch(e){}
+function audioSetup(ctx){AC=ctx;out=AC.createGain();out.gain.value=1.3;const lim=AC.createDynamicsCompressor();out.connect(lim);lim.connect(AC.destination);
+  nbuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+// 브라우저는 사용자가 한 번 눌러야 소리를 허용한다
+function audioWake(){if(mute)return;try{if(!AC)audioSetup(new(window.AudioContext||window.webkitAudioContext)());if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}}
+function env(g,t,v,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
+function tone(f,d,type='sine',v=.2,to=0,at=0){const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);env(g,t,v,d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02)}
+function hiss(d,v,f,type='lowpass',at=0){const t=AC.currentTime+at,o=AC.createBufferSource(),g=AC.createGain(),q=AC.createBiquadFilter();o.buffer=nbuf;q.type=type;q.frequency.value=f;env(g,t,v,d);o.connect(q);q.connect(g);g.connect(out);o.start(t,Math.random()*.4,d+.02)}
+const metal=(f,v,d=.35)=>{tone(f,d,'triangle',v);tone(f*2.76,d*.7,'sine',v*.5);tone(f*5.4,d*.35,'sine',v*.25);hiss(.03,v,4000,'highpass')};
+const tune=(a,step,v=.16,type='triangle')=>a.forEach((f,i)=>tone(f,step*2,type,v,0,i*step));
+const SFX={
+ hit(){hiss(.07,.28,1400);tone(170,.08,'square',.06,80)},
+ crit(){hiss(.1,.35,2600);tone(420,.14,'sawtooth',.09,120)},
+ hurt(){tone(210,.16,'sawtooth',.11,90);hiss(.08,.18,700)},
+ block(){metal(620,.12,.18)},
+ cast(){tone(320,.2,'sine',.1,760);hiss(.16,.08,1800,'bandpass')},
+ boom(){hiss(.28,.32,600);tone(120,.25,'sine',.2,45)},
+ pick(){metal(1150,.07,.1);hiss(.05,.16,2200)},
+ ore(){hiss(.18,.3,1000);tone(880,.12,'sine',.12,0,.04);tone(1320,.16,'sine',.12,0,.1)},
+ ham(){metal(700,.22,.4)},ham2(){metal(880,.26,.6);tone(1760,.5,'sine',.1,0,.05)},miss(){hiss(.12,.22,400);tone(130,.14,'square',.06,80)},
+ puff(){hiss(.35,.16,500,'bandpass')},
+ win(){tune([523,659,784,1047],.09)},fail(){tune([330,277,220],.14,.14,'sawtooth')},
+ level(){tune([392,523,659,784,1047],.08,.18)},bad(){tone(300,.35,'sawtooth',.13,90)},
+ coin(){tone(988,.09,'square',.06);tone(1319,.22,'square',.06,0,.07)},
+ potion(){[420,560,720].forEach((f,i)=>tone(f,.1,'sine',.15,f*1.4,i*.08))},
+ door(){tone(260,.3,'sine',.14,620);tone(390,.35,'sine',.08,930,.05)},
+ boss(){tone(110,.6,'sawtooth',.16,82);tone(116,.6,'sawtooth',.12,78,.3)},
+ die(){tune([392,330,262,196],.16,.15)},
+ sk1(){hiss(.5,.45,350);tone(90,.5,'sine',.35,32)},
+ sk2(){tone(900,.6,'sine',.1,160);hiss(.6,.12,1500,'bandpass')},
+ sk3(){for(let i=0;i<4;i++)hiss(.09,.24,3200+i*500,'bandpass',i*.1)}
+};
+function sfx(n){
+  if(mute||!AC||AC.state!=='running'||document.hidden)return;
+  const now=performance.now();if(now-(lastS[n]||0)<55)return;lastS[n]=now;
+  try{SFX[n]()}catch(e){}
+}
+function setMute(m){mute=m;try{localStorage.setItem('forgehero_mute',m?'1':'0')}catch(e){}$('bMute').textContent=m?'🔇':'🔊';if(!m){audioWake();setTimeout(()=>sfx('coin'),120)}}
+for(const ev of['pointerdown','pointerup','keydown'])addEventListener(ev,audioWake,true);
+
 /* ---------- 화면 ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');
 let W=300,H=300;
@@ -230,7 +272,7 @@ function gainExp(n){
   if(S.lvl>=MAXLV)return;S.exp+=n;let up=false;const r0=rank(),l0=S.lvl;
   while(S.lvl<MAXLV&&S.exp>=need()){S.exp-=need();S.lvl++;up=true}
   if(S.lvl>=MAXLV)S.exp=0;
-  if(up){S.hp=maxHp();fl(P.x,P.y-40,'레벨 업!','#ffd86b',true);
+  if(up){sfx('level');S.hp=maxHp();fl(P.x,P.y-40,'레벨 업!','#ffd86b',true);
     const nx=STAGES.find(s=>s.req>l0&&s.req<=S.lvl);
     const r1=rank(),a=nx?` 새 사냥터 열림: ${nx.n}`:'';
     toast(r1>r0?`⚜️ 승급! 이제 「${RANKS[r1].n}」입니다 (공격력 +10%)${a}`:nx?`레벨 ${S.lvl}!${a}`:S.lvl===MAXLV?'🏆 최고 레벨 99 달성!':`레벨 ${S.lvl} 달성!`);save()}
@@ -240,13 +282,14 @@ function gainMine(n){
   S.mxp+=n;let up=false;const l0=S.mlv;
   while(S.mlv<MAXLV&&S.mxp>=mNeed()){S.mxp-=mNeed();S.mlv++;up=true}
   if(S.mlv>=MAXLV)S.mxp=0;
-  if(up){fl(P.x,P.y-44,'광부 레벨 업!','#ffb35c',true);
+  if(up){sfx('level');fl(P.x,P.y-44,'광부 레벨 업!','#ffb35c',true);
     const i=ORE_LV.findIndex(l=>l-l0>=RISK&&l-S.mlv<RISK);
     toast(i>0?`⛏️ 광부 레벨 ${S.mlv}! 이제 ${ORES[i].n}(Lv.${ORE_LV[i]})도 안전하게 캘 수 있습니다`:S.mlv===MAXLV?'🏆 광부 최고 레벨 99 달성!':`⛏️ 광부 레벨 ${S.mlv} 달성!`);save()}
 }
 // 위험한 광물을 처음 두드릴 때 한 번 벌칙. 캘 수 있으면 true
 function riskHit(n){
   if(n.paid)return true;
+  sfx('bad');
   if(S.mlv<=1){S.mxp=0;P.mark=null;P.tx=P.ty=null;fl(P.x,P.y-40,'튕겨 나감!','#ff6b6b',true);
     toast(`${ORES[n.tier].n}(Lv.${ORE_LV[n.tier]})은 너무 단단합니다! 광부 경험치를 모두 잃었습니다`);save();return false}
   n.paid=true;S.mlv--;S.mxp=Math.min(S.mxp,mNeed()-1);
@@ -298,7 +341,7 @@ function questAct(a){
   if(a==='qclaim'&&qDone(i)){
     const r=qReward(i,S['qt'+i],S['qn'+i]);S['qs'+i]=0;S['qp'+i]=0;S['qc'+i]++;
     S.gold+=r.gold;if(r.potion)S.potion=Math.max(S.potion,Math.min(9,S.potion+r.potion));if(r.ingot)S.ingot[r.t]+=r.ingot;
-    toast(`🎁 ${rText(r)}`);if(r.exp)gainExp(r.exp);if(r.mxp)gainMine(r.mxp);
+    sfx('coin');toast(`🎁 ${rText(r)}`);if(r.exp)gainExp(r.exp);if(r.mxp)gainMine(r.mxp);
   }
   save();hud();renderQuest();
 }
@@ -312,7 +355,7 @@ function drawQuests(){
 function hurtMob(m,k,sure){
   if(!mobs.includes(m))return;
   const j=job(),crit=sure||Math.random()<j.crit,dmg=Math.max(1,Math.round(atk()*k*rnd(.9,1.1)*(crit?j.cm:1)));
-  m.hp-=dmg;m.hit=.12;m.aggro=true;
+  m.hp-=dmg;m.hit=.12;m.aggro=true;sfx(crit?'crit':'hit');
   fl(m.x+rnd(-8,8),m.y-(m.boss?40:24),crit?`${dmg}!`:`${dmg}`,crit?'#ffb02e':'#fff',crit);
   if(m.hp<=0)kill(m);
 }
@@ -322,7 +365,7 @@ function attack(){
   for(const m of mobs){const d=mobDist(m);if(d<bd){bd=d;best=m}}
   if(!best)return;
   P.cd=j.cd;P.swing=.2;P.face=best.x<P.x?-1:1;
-  if(S.job===2)bolts.push({x:P.x+P.face*12,y:P.y-14,m:best,tx:best.x,ty:best.y});
+  if(S.job===2)sfx('cast'),bolts.push({x:P.x+P.face*12,y:P.y-14,m:best,tx:best.x,ty:best.y});
   else if(S.job===1){P.spin=.2;for(const m of mobs.filter(m=>mobDist(m)<j.range))hurtMob(m,j.mul*(m===best?1:.5))}
   else hurtMob(best,j.mul);
 }
@@ -331,7 +374,7 @@ function useSkill(){
   if(mode!=='hunt'||forgeOpen||!S.job||P.scd>0)return;
   const near=r=>mobs.filter(m=>mobDist(m)<r).sort((a,b)=>mobDist(a)-mobDist(b)),range=[0,130,240,200][S.job],T=near(range);
   if(!T.length){fl(P.x,P.y-34,'가까운 적이 없습니다','#fff');return}
-  P.scd=job().sk.cd;fl(P.x,P.y-46,job().sk.n+'!','#ffd86b',true);
+  P.scd=job().sk.cd;sfx('sk'+S.job);fl(P.x,P.y-46,job().sk.n+'!','#ffd86b',true);
   if(S.job===1){
     fx.push({k:'quake',x:P.x,y:P.y+8,t:0,d:.55});P.swing=.2;P.cd=.4;
     for(const m of T){m.stun=2;hurtMob(m,3)}
@@ -341,7 +384,7 @@ function useSkill(){
   const L=T.slice(0,5);for(let i=0;L.length<3;i++)L.push(T[i%T.length]);
   if(S.job===2)L.forEach((m,i)=>{
     timers.push({t:.01+i*.14,f:()=>{const x=m.x,y=m.y;fx.push({k:'met',x,y,t:0,d:.35});
-      timers.push({t:.35,f:()=>{floats.push({x,y,boom:true,t:0});hurtMob(m,2.6);
+      timers.push({t:.35,f:()=>{sfx('boom');floats.push({x,y,boom:true,t:0});hurtMob(m,2.6);
         for(const o of mobs.filter(o=>o!==m&&Math.hypot(o.x-x,o.y-y)<48))hurtMob(o,.8)}})}})});
   else{
     const bx=P.x,by=P.y;P.tx=P.ty=null;P.inv=L.length*.1+.35;P.cd=P.inv;
@@ -372,7 +415,7 @@ function moveBolts(dt){
     const b=bolts[i],live=mobs.includes(b.m);if(live){b.tx=b.m.x;b.ty=b.m.y}
     const ex=b.tx-b.x,ey=b.ty-b.y,l=Math.hypot(ex,ey),v=430*dt;
     if(l>v+6){b.x+=ex/l*v;b.y+=ey/l*v;continue}
-    bolts.splice(i,1);floats.push({x:b.tx,y:b.ty,boom:true,t:0});
+    bolts.splice(i,1);sfx('boom');floats.push({x:b.tx,y:b.ty,boom:true,t:0});
     const near=mobs.filter(m=>m!==b.m&&Math.hypot(m.x-b.tx,m.y-b.ty)<52);
     if(live)hurtMob(b.m,job().mul);for(const m of near)hurtMob(m,job().mul*.5);
   }
@@ -387,9 +430,10 @@ function kill(m){
   if(m.boss)toast('대장 몬스터를 물리쳤습니다!');
   else timers.push({t:2,f:()=>spawnMob(false)});
   questAdd(1,S.stage,1);if(m.boss)questAdd(2,S.stage,1);
-  if(stageKills%10===0&&!mobs.some(x=>x.boss)){timers.push({t:1,f:()=>{spawnMob(true);toast('⚠️ 대장 몬스터 등장!')}})}
+  if(stageKills%10===0&&!mobs.some(x=>x.boss)){timers.push({t:1,f:()=>{spawnMob(true);sfx('boss');toast('⚠️ 대장 몬스터 등장!')}})}
 }
 function die(){
+  sfx('die');
   const lost=Math.floor(S.gold*0.1);S.gold-=lost;S.hp=maxHp();
   toast(`쓰러졌습니다… 골드 ${lost}을 잃고 마을에서 다시 일어납니다`);
   setMode('town');save();
@@ -397,7 +441,7 @@ function die(){
 function usePotion(){
   if(S.potion<=0)return toast('물약이 없습니다 (몬스터가 가끔 떨어뜨립니다)');
   if(S.hp>=maxHp())return toast('체력이 가득합니다');
-  S.potion--;const h=Math.round(maxHp()*0.5);S.hp=Math.min(maxHp(),S.hp+h);fl(P.x,P.y-30,`+${h}`,'#8be28b');hud();
+  sfx('potion');S.potion--;const h=Math.round(maxHp()*0.5);S.hp=Math.min(maxHp(),S.hp+h);fl(P.x,P.y-30,`+${h}`,'#8be28b');hud();
 }
 
 function update(dt){
@@ -413,7 +457,7 @@ function update(dt){
   if((P.last>4||mode==='town')&&S.hp<maxHp())S.hp=Math.min(maxHp(),S.hp+maxHp()*(mode==='town'?.25:.05)*dt);
   for(const p of portals){
     const q=pp(p),inn=!(P.inv>0)&&Math.hypot(q.x-P.x,q.y-P.y)<32;
-    if(inn&&!p.in){p.in=true;P.tx=P.ty=null;drag=false;for(const k in keys)keys[k]=false;
+    if(inn&&!p.in){p.in=true;sfx('door');P.tx=P.ty=null;drag=false;for(const k in keys)keys[k]=false;
       if(p.to==='forge'){openForge();return}
       if(p.to==='shop'){openShop();return}
       if(p.to==='job'){openJob();return}
@@ -441,9 +485,9 @@ function update(dt){
         if(d>reach-6){m.x+=ex/d*ms*dt;m.y+=ey/d*ms*dt}
         if(d<reach&&m.cd<=0){m.cd=1;P.last=0;
           if(P.inv>0||Math.random()<job().dodge){fl(P.x,P.y-28,'회피!','#b9ffb0');continue}
-          if(Math.random()<shdBlock(S.shd)){fl(P.x,P.y-28,'막음!','#9fd8ff');continue}
+          if(Math.random()<shdBlock(S.shd)){fl(P.x,P.y-28,'막음!','#9fd8ff');sfx('block');continue}
           const dmg=Math.max(1,Math.round(m.atk*rnd(.85,1.15)*(1-armCut(S.arm))*job().def));
-          S.hp-=dmg;P.hurt=.2;fl(P.x,P.y-28,`-${dmg}`,'#ff6b6b');
+          S.hp-=dmg;P.hurt=.2;sfx('hurt');fl(P.x,P.y-28,`-${dmg}`,'#ff6b6b');
           if(S.hp<=0){die();return}}
       }else{
         m.wt-=dt;if(m.wt<=0){m.wt=rnd(1.5,4);m.tx=Math.min(W-30,Math.max(30,m.x+rnd(-90,90)));m.ty=Math.min(H-30,Math.max(34,m.y+rnd(-90,90)))}
@@ -458,10 +502,10 @@ function update(dt){
       let best=null,bd=54;
       // 위험한 광물은 직접 고른 것(P.mark)만 두드린다
       for(const n of nodes){if(n!==P.mark&&risky(n.tier))continue;const d=Math.hypot(n.x-P.x,n.y-P.y)-(n===P.mark?30:0);if(d<bd&&Math.hypot(n.x-P.x,n.y-P.y)<54){bd=d;best=n}}
-      if(best){P.cd=.45;P.swing=.2;P.face=best.x<P.x?-1:1;best.hit=.12;
+      if(best){P.cd=.45;P.swing=.2;P.face=best.x<P.x?-1:1;best.hit=.12;sfx('pick');
         if(risky(best.tier)&&!riskHit(best)){hud();return}
         best.hp-=S.pick;
-        if(best.hp<=0){nodes.splice(nodes.indexOf(best),1);if(P.mark===best)P.mark=null;
+        if(best.hp<=0){nodes.splice(nodes.indexOf(best),1);sfx('ore');if(P.mark===best)P.mark=null;
           const q=Math.random()<(.25+.005*S.mlv)?2:1;S.ore[best.tier]+=q;if(!best.paid)gainMine(ORE_XP[best.tier]);
           fl(best.x,best.y-20,`${ORES[best.tier].n} 광석 +${q}`,ORES[best.tier].c);
           timers.push({t:4,f:spawnNode});questAdd(0,best.tier,q);hud()}
@@ -765,7 +809,7 @@ function startSmelt(t,n){
   <div class="bar"><div class="z" id="mz"></div><div class="flame" id="mf">🔥</div></div>
   <div class="prog"><i id="mp"></i></div><div class="msg" id="mm"></div>
   <button class="big" id="pump">💨 풀무질 (꾹 누르기)</button>`;
-  const b=$('pump'),on=e=>{e.preventDefault();if(mg)mg.hold=true},off=()=>{if(mg)mg.hold=false};
+  const b=$('pump'),on=e=>{e.preventDefault();if(mg)mg.hold=true;sfx('puff')},off=()=>{if(mg)mg.hold=false};
   b.addEventListener('pointerdown',on);for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,off);
 }
 function startHammer(target){
@@ -785,12 +829,12 @@ function placeZone(){const g=14,p=4.5;$('hg').style.left=(mg.zc-g)+'%';$('hg').s
 function strike(){
   if(!mg||mg.type!=='hammer'||mg.wait>0||mg.hits.length>=3)return;
   const d=Math.abs(mg.pos-mg.zc),r=d<=4.5?2:d<=14?1:0;
-  mg.hits.push(r);mg.wait=.75;
+  mg.hits.push(r);sfx(['miss','ham','ham2'][r]);mg.wait=.75;
   $('mm').textContent=['빗나감…','좋아요!','완벽!!'][r];$('mm').style.color=['#ff8d8d','#ffd86b','#8be28b'][r];
   $('hh').textContent=mg.hits.map(x=>['❌','🟡','🟢'][x]).join('');
 }
 function result(e,title,txt){
-  mg=null;hud();save();
+  mg=null;hud();save();sfx(e==='💥'?'fail':'win');
   $('fp').innerHTML=`<div class="res"><div class="e">${e}</div><h3>${title}</h3><p>${txt}</p><button class="big" data-act="back">확인</button></div>`;
 }
 function updateMg(dt){
@@ -834,8 +878,8 @@ $('forge').addEventListener('click',e=>{
   else if(a==='check')checkCode();
   else if(a==='apply')applyCode();
   else if(a==='cancel'){pending=null;$('codeMsg').innerHTML=''}
-  else if(a==='buy'){if(S.gold>=POT&&S.potion<9){S.gold-=POT;S.potion++}renderShop()}
-  else if(a==='sell'){const k=b.dataset.k,t=+b.dataset.t,n=Math.min(+b.dataset.n,S[k][t]);if(n>0){S[k][t]-=n;S.gold+=n*(k==='ore'?SELL_O:SELL_I)[t]}renderShop()}
+  else if(a==='buy'){if(S.gold>=POT&&S.potion<9){S.gold-=POT;S.potion++;sfx('coin')}renderShop()}
+  else if(a==='sell'){const k=b.dataset.k,t=+b.dataset.t,n=Math.min(+b.dataset.n,S[k][t]);if(n>0){sfx('coin');S[k][t]-=n;S.gold+=n*(k==='ore'?SELL_O:SELL_I)[t]}renderShop()}
   else if(a==='smelt')startSmelt(+b.dataset.t,+b.dataset.n);
   else if(a==='hammer')startHammer(b.dataset.v);
 });
@@ -860,7 +904,7 @@ cv.addEventListener('pointerdown',e=>{drag=true;pt(e);
 cv.addEventListener('pointermove',e=>{if(drag)pt(e)});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>drag=false);
 $('prev').onclick=()=>zoneMove(-1);$('next').onclick=()=>zoneMove(1);
-$('bPot').onclick=usePotion;$('bSave').onclick=openSave;
+$('bPot').onclick=usePotion;$('bSave').onclick=openSave;$('bMute').textContent=mute?'🔇':'🔊';$('bMute').onclick=()=>setMute(!mute);
 $('bSkill').addEventListener('pointerdown',e=>{e.preventDefault();useSkill()});
 $('go').onclick=()=>{S.seen=true;$('intro').hidden=true;save()};
 addEventListener('resize',resize);

@@ -243,8 +243,8 @@ const ORES=[{n:'구리',c:'#d07a3a'},{n:'철',c:'#a9b6c2'},{n:'은',c:'#e8eef4'}
 const LAST=ORES.length-1;
 // 광석 한 덩어리는 66번(약 30초) 두드려야 깨진다. 경험치는 때릴 때마다 오른다
 const ORE_HIT=66,HIT_XP=[4,19,31,39,47,55,62,68,75,82];
-// 층에 맞는 곡괭이면 1, 그보다 좋으면 단계마다 10%씩 빠르다
-const pickPow=t=>S.pick<t+1?.8:1+.1*(S.pick-t-1);
+// 층에 맞는 곡괭이면 1, 그보다 좋으면 단계마다 10%씩 빠르고, 모자라면 0.8부터 단계마다 0.1씩 느려진다(0.4까지)
+const pickPow=t=>S.pick<t+1?Math.max(.4,.9-.1*(t+1-S.pick)):1+.1*(S.pick-t-1);
 const ORE_LV=[1,11,21,31,41,51,61,71,81,91],ORE_XP=HIT_XP.map(v=>v*ORE_HIT),RISK=2; // 광부 레벨보다 RISK 이상 높으면 위험
 // 광부는 10레벨까지 10배 느리고, 그 뒤로 차이가 서서히 줄어든다
 const mSlow=l=>1+9*Math.exp(-Math.max(0,l-10)/8);
@@ -542,7 +542,7 @@ function townStep(dt){
     else{const v=Math.min(l,34*dt);o.x+=ex/l*v;o.y+=ey/l*v;o.run=true;if(Math.abs(ex)>2)o.f=ex<0?-1:1;pushOut(o,o.tx,o.ty,dt)}}
 }
 const NPCS=[
- {e:'👴',fx:.6,fy:.64,lines:['광석 3개를 녹이면 주괴 1개가 된다네.','불꽃을 초록 구간에 오래 두면 주괴가 2배라네!','곡괭이는 상점에서 판다네. 손에 들어야 캘 수 있지!','곡괭이를 강화해야 깊은 층에 갈 수 있지.','빨간 이름 광물은 조심하게. 광부 레벨이 깎인다네!']},
+ {e:'👴',fx:.6,fy:.64,lines:['광석 3개를 녹이면 주괴 1개가 된다네.','불꽃을 초록 구간에 오래 두면 주괴가 2배라네!','곡괭이는 상점에서 판다네. 손에 들어야 캘 수 있지!','곡괭이를 강화하면 깊은 층 광물도 빨리 캔다네.','빨간 이름 광물은 조심하게. 광부 레벨이 깎인다네!']},
  {e:'👩‍🌾',fx:.235,fy:.7,lines:['쓰러지기 전에 상점에서 물약을 챙기세요!','대장간에서 갑옷과 방패를 만들면 덜 다쳐요!','남는 광석은 상점에 팔 수 있어요.','마을에서 쉬면 체력이 금방 차요.']},
  {e:'🧒',fx:.44,fy:.8,lines:['사냥터에 대장 몬스터가 나온대요!','저도 커서 기사가 될 거예요!','레벨 10이 되면 전직할 수 있대요!']},
  {e:'🛡️',r:'job',nm:'전직 교관',fx:.795,fy:.575,lines:['평민도 갈고닦으면 영웅이 된다!','기사는 튼튼하고, 마법사는 멀리서 싸우지.','검객은 빠르고, 주술사는 스스로 치료한다네.']},
@@ -1700,8 +1700,6 @@ function zoneMove(d){
     if(S.lvl<STAGES[n].req)return toast(`「${STAGES[n].n}」: 레벨 ${STAGES[n].req}부터 갈 수 있습니다`);
     S.stage=n}
   else{const n=S.floor+d;if(n<0||n>LAST)return;
-    if(!S.pick)return toast('먼저 마을 상점에서 광부 곡괭이를 사세요');
-    if(S.pick<n+1)return toast(`${n+1}층은 곡괭이 ${n+1}단계가 필요합니다. 대장간에서 강화하세요`);
     S.floor=n;if(risky(n))toast(`⚠️ 이 층의 ${ORES[n].n}(Lv.${ORE_LV[n]})은 아직 위험합니다. 광부 레벨 ${ORE_LV[n]-RISK+1}부터 안전합니다`)}
   setMode(mode);save();
 }
@@ -1750,7 +1748,7 @@ function itemInfo(id){
   if(id.startsWith('no-')){const q=id.slice(3),rg=q[0]==='r';return[`${SNAME[q]} 칸이 비어 있습니다`,rg?'대장 몬스터가 가끔 반지를 떨어뜨립니다. 두 개까지 낄 수 있습니다.':S[q]>0||q==='wpn'?'벗어 둔 장비에서 끌어다 놓으면 착용합니다.':'대장간에서 만들 수 있습니다.',rg?'<button data-act="rings">반지 모두 보기</button>':'']}
   if(k==='wpn')return[`🗡️ ${wName(S.wpn)} +${S.wpn}`,`무기 공격력 ${wAtk(S.wpn)}`,wb('wpn')];
   if(GEAR[k])return[`${GEAR[k].e} ${gName(k,S[k])}`,GEAR[k].eff(S[k]),wb(k)];
-  if(k==='pick')return[`⛏️ 광부 곡괭이 ${S.pick}단계`,`무기 칸에 들어야 광물을 캘 수 있습니다. 광산 ${Math.min(ORES.length,S.pick)}층까지 들어갈 수 있습니다.`,wb('pick')];
+  if(k==='pick')return[`⛏️ 광부 곡괭이 ${S.pick}단계`,`무기 칸에 들어야 광물을 캘 수 있습니다. 광산 ${Math.min(ORES.length,S.pick)}층까지 제 속도로 캐고, 더 깊은 층의 광물은 느리게 캐집니다.`,wb('pick')];
   if(k==='ring')return[`💍 ${RINGS[t].n} ${stars(S['rg'+t])}`,ringD(t,S['rg'+t]),wb(id)+'<button data-act="rings">반지 모두 보기</button>'];
   if(k==='pot')return[`🧪 물약 ${S.potion}개`,'체력과 마나를 절반씩 회복합니다. 9개까지 들고 다닐 수 있습니다.',`<button data-act="drink" class="on" ${S.potion&&(S.hp<maxHp()||S.mp<maxMp())?'':'disabled'}>마시기</button>`];
   if(k==='ore')return[`${o.n} 광석 ${S.ore[t]}개`,`대장간에서 3개를 녹이면 주괴 1개가 됩니다. 상점에서 1개에 ${SELL_O[t]} 골드입니다.`];
@@ -2027,7 +2025,7 @@ function fixState(){
   if(!JOBS[S.job])S.job=0;S.hold=S.hold&&S.pick>0?1:0;if(S.hold)S.off_wpn=1;
   if(S.qn0>QORE){S.qn0=QORE;S.qp0=Math.min(S.qp0,QORE)} // 예전에 받은 큰 채굴 의뢰는 새 개수로 줄인다
   for(let i=0;i<3;i++)if(S['qs'+i]!==1||S['qn'+i]<1||S['qt'+i]>=(i?STAGES.length:ORES.length)){S['qs'+i]=0;S['qp'+i]=0}
-  if(S.stage>=STAGES.length||S.lvl<STAGES[S.stage].req)S.stage=0;if(S.floor>LAST||S.pick<S.floor+1)S.floor=0;
+  if(S.stage>=STAGES.length||S.lvl<STAGES[S.stage].req)S.stage=0;if(S.floor>LAST)S.floor=0;
   for(let i=1;i<=4;i++)S['st'+i]=Math.min(stMax(),Math.max(0,S['st'+i]|0));if(S.st1+S.st2+S.st3+S.st4>stTot(S.lvl))S.st1=S.st2=S.st3=S.st4=0;
   S.mp=Math.min(maxMp(),S.mp>=0?S.mp:0);
   if(!(S.hp>0))S.hp=maxHp();S.hp=Math.min(S.hp,maxHp());
@@ -2065,7 +2063,7 @@ function renderForge(){
   else{
     const c=pCost(S.pick),ok=S.ingot[c.tier]>=c.n&&S.gold>=c.gold;
     h+=`<div class="card"><b>⛏️ 곡괭이 ${S.pick}단계</b>
-    <p>단계가 오르면 더 빨리 캐고, ${S.pick<ORES.length?`광산 <b style="font-size:13px;color:#8be28b">${S.pick+1}층(${ORES[S.pick].n})</b>에 들어갈 수 있습니다.`:'모든 층에서 채굴이 더 빨라집니다.'}</p>${needLine(c)}
+    <p>단계가 오르면 더 빨리 캐고, ${S.pick<ORES.length?`광산 <b style="font-size:13px;color:#8be28b">${S.pick+1}층(${ORES[S.pick].n})</b> 광물을 제 속도로 캘 수 있습니다.`:'모든 층에서 채굴이 더 빨라집니다.'}</p>${needLine(c)}
     <p>대성공하면 주괴 절반을 돌려받습니다.</p>
     <div class="btns"><button data-act="hammer" data-v="pick" ${ok?'':'disabled'}>🔨 강화 시작</button></div></div>`;
   }
@@ -2136,7 +2134,7 @@ function finishHammer(){
   else if(GEAR[t]){const nw=!S[t];S[t]+=sc>=5?2:1;
     result(sc>=5?'🌟':GEAR[t].e,sc>=5?'대성공! +2단계':nw?'제작 성공!':'강화 성공!',`<b>${gName(t,S[t])}</b><br>${GEAR[t].eff(S[t])}`)}
   else{S.pick++;let ex='';if(sc>=5){const back=Math.floor(c.n/2);S.ingot[c.tier]+=back;ex=`<br>대성공! 주괴 ${back}개를 돌려받았습니다.`}
-    result(sc>=5?'🌟':'⛏️','곡괭이 강화 성공!',`<b>곡괭이 ${S.pick}단계</b>${S.pick<=ORES.length?`<br>이제 광산 ${S.pick}층(${ORES[S.pick-1].n})에 들어갈 수 있습니다.`:''}${ex}`)}
+    result(sc>=5?'🌟':'⛏️','곡괭이 강화 성공!',`<b>곡괭이 ${S.pick}단계</b>${S.pick<=ORES.length?`<br>이제 광산 ${S.pick}층(${ORES[S.pick-1].n}) 광물을 제 속도로 캘 수 있습니다.`:''}${ex}`)}
 }
 $('forge').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;

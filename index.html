@@ -881,7 +881,7 @@ function hitPlayer(a){
   if(P.inv>0||Math.random()<dodgeV()){fl(P.x,P.y-28,'회피!','#b9ffb0');return false}
   if(Math.random()<shdBlock(gv('shd'))){fl(P.x,P.y-28,'막음!','#9fd8ff');sfx('block');return false}
   const dmg=Math.max(1,Math.round(a*rnd(.85,1.15)*(1-armCut(gv('arm')))*job().def*(P.guard>0?.5:1)));
-  S.hp-=dmg;P.hurt=.2;if(S.hp>0&&S.hp<maxHp()*.3&&!P.low){P.low=true;log('체력이 얼마 남지 않았습니다! 🧪 물약을 마시세요','#ff8d8d')}else if(S.hp>maxHp()*.5)P.low=false;sfx('hurt');fl(P.x,P.y-28,`-${dmg}`,'#ff6b6b');
+  S.hp-=dmg;P.hurt=.2;if(S.hp>0&&S.hp<maxHp()*.3&&!P.low){P.low=true;log('체력이 얼마 남지 않았습니다! 🧪 물약을 마시세요','#ff8d8d');if(forgeOpen)toast('⚠️ 체력이 얼마 남지 않았습니다!')}else if(S.hp>maxHp()*.5)P.low=false;sfx('hurt');fl(P.x,P.y-28,`-${dmg}`,'#ff6b6b');
   if(S.hp<=0){die();return true}
   return false;
 }
@@ -923,7 +923,7 @@ function kingWin(m){
   timers.push({t:2.6,f:()=>openEnding(`보상: 골드 ${g} · ${ORES[LAST].n} 주괴 ${n}개${first?' · 황금 망토':''}`)});
 }
 function openKing(){
-  forgeOpen=true;mg=null;P.tx=P.ty=null;$('forge').hidden=false;const ok=S.lvl>=KING.lv;
+  winOn='';$('forge').className='';$('fp').className='panel';forgeOpen=true;mg=null;P.tx=P.ty=null;$('forge').hidden=false;const ok=S.lvl>=KING.lv;
   $('fp').innerHTML=`<h2>👑 마왕의 방 <button data-act="close">나가기</button></h2>
   <div class="card"><p style="font-size:15px">"${S.kwin?'또 왔구나, 황금 망토의 용사여. 이번엔 다를 것이다!':'여기까지 온 대장장이는 네가 처음이다. 그 무기, 얼마나 단단한지 보자!'}"</p></div>
   <div class="card"><b>마지막 결전</b><p>· 바닥에 <b style="font-size:13px;color:#ff8d8d">빨간 자리</b>가 생기면 곧 터집니다. 얼른 비키세요!<br>· 마왕은 체력이 줄수록 거세집니다.<br>· 물약을 가득 챙겨 오세요. (지금 ${S.potion}/9)<br>· 져도 골드를 잃지 않습니다.</p>
@@ -953,7 +953,7 @@ function reborn(){
 }
 /* ---------- 엔딩 ---------- */
 function openEnding(r){
-  endOn=true;endT=0;forgeOpen=true;mg=null;$('forge').hidden=true;$('ending').hidden=false;$('ending').scrollTop=0;
+  winOn='';$('forge').className='';$('fp').className='panel';endOn=true;endT=0;forgeOpen=true;mg=null;$('forge').hidden=true;$('ending').hidden=false;$('ending').scrollTop=0;
   const T=['마왕이 쓰러지자, 왕국을 덮었던 어둠이 걷혔습니다.','광산에서 캔 돌 하나, 망치질 한 번이 모여','세상을 구한 무기가 되었습니다.',`${title()} · 레벨 ${S.lvl}`,`${wName(S.wpn)} +${S.wpn} · 물리친 몬스터 ${S.kills}마리`,r||''].filter(Boolean);
   $('endTxt').innerHTML=T.map((t,i)=>`<p style="animation-delay:${1+i*1.5}s">${t}</p>`).join('')+`<h1 style="animation-delay:${1+T.length*1.5}s">⚒️ 대장장이 용사 — 끝</h1><p style="animation-delay:${2+T.length*1.5}s">모험은 계속할 수 있습니다. 플레이해 주셔서 고맙습니다!</p>`;
 }
@@ -1731,7 +1731,7 @@ const icoIng=t=>`<svg viewBox="0 0 32 32"><path d="M3 25 7 14H25L29 25Z" fill="$
 const icoRing=i=>`<svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8.5" fill="none" stroke="#2a2030" stroke-width="6"/><circle cx="16" cy="19" r="8.5" fill="none" stroke="#ffd23f" stroke-width="3.6"/><circle cx="16" cy="8" r="4.6" fill="${RINGS[i].c}" stroke="#2a2030" stroke-width="1.5"/></svg>`;
 const num=n=>n>=1e8?Math.floor(n/1e7)/10+'억':n>=1e5?Math.floor(n/1e3)/10+'만':n.toLocaleString();
 let winOn='',sel='';
-function openWin(k){if(mg||endOn)return;$('forge').className=k==='box'||k==='tower'?'':k==='me'?'side lf':'side';if(k==='tower')twSel=0;winOn=k;sel='';forgeOpen=true;if(mode!=='mine')P.tx=P.ty=null;drag=false;for(const x in keys)keys[x]=false;$('forge').hidden=false;$('forge').scrollTop=0;renderWin()}
+function openWin(k){if(mg||endOn)return;$('forge').className=k==='box'||k==='tower'?'':k==='me'?'side lf':'side';if(k==='tower')twSel=0;winOn=k;sel='';forgeOpen=true;if(mode==='town')P.tx=P.ty=null;drag=false;for(const x in keys)keys[x]=false;$('forge').hidden=false;$('forge').scrollTop=0;renderWin()}
 const renderWin=()=>winOn==='bag'?(renderBag(),fitWin()):winOn==='me'?(renderMe(),fitWin()):winOn==='tower'?renderTower():renderBox();
 let twSel=0;
 function renderTower(){
@@ -2221,11 +2221,16 @@ $('go').onclick=()=>{S.seen=true;$('intro').hidden=true;save()};
 addEventListener('resize',resize);
 
 /* ---------- 시작 ---------- */
-let lastT=0,hudT=0,saveT=0;
+let lastT=0,hudT=0,saveT=0,winT=0,winKey='',press=false;
+// 광산과 사냥터에서는 창을 열어도 하던 일을 계속한다. 마왕에게 도전할지 묻는 창에서만 멈춘다
+const running=()=>!endOn&&$('intro').hidden&&(!forgeOpen||mode==='mine'||(mode==='hunt'&&!$('fp').querySelector('[data-act=king]')));
+// 보고 있는 창의 체력·경험치·골드도 1초마다 새로 그린다. 누르거나 끄는 중에는 건드리지 않는다
+function liveWin(dt){winT+=dt;if(winT<1||!winOn||dg||press)return;winT=0;const k=[winOn,Math.ceil(S.hp),Math.floor(S.mp),S.exp,S.lvl,S.gold,S.mxp,S.potion,S.kills].join();if(k!==winKey){winKey=k;renderWin()}}
+addEventListener('pointerdown',()=>press=true,true);for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(()=>press=false,60),true);
 function frame(t){
   const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
   if(mg)updateMg(dt);
-  else if((!forgeOpen||(mode==='mine'&&!endOn))&&$('intro').hidden){update(dt);hudT+=dt;if(hudT>.2){hudT=0;hud()}saveT+=dt;if(saveT>5){saveT=0;save()}}
+  else if(running()){update(dt);if(winOn)liveWin(dt);hudT+=dt;if(hudT>.2){hudT=0;hud()}saveT+=dt;if(saveT>5){saveT=0;save()}}
   if(endOn)drawEnding(dt);else draw();skillBtn();music();requestAnimationFrame(frame);
 }
 function start(d){

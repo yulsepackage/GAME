@@ -187,7 +187,7 @@ const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>
  qs0:0,qt0:0,qn0:0,qp0:0,qc0:0, qs1:0,qt1:0,qn1:0,qp1:0,qc1:0, qs2:0,qt2:0,qn2:0,qp2:0,qc2:0};
 
 // 몬스터 떼: 보통 몬스터는 수가 많은 대신 약하고 보상도 나뉜다. 대장과 마왕의 부하는 그대로
-const HM={hp:.45,atk:.4},hrw=t=>t<2?.42:.36;
+const HM={hp:.45,atk:.4},hrw=t=>t<2?.42:.3;
 // 환생: 정해진 레벨이 되면 레벨을 1로 되돌리고 영원히 강해진다
 const RE_LV=[40,50,60,70,80,90,99],RE_UP=.1,RE_C=['','#9fd8ff','#8be28b','#ffd23f','#ff9a3c','#ff5b7b','#c77bff','#ffffff'];
 const reMul=()=>1+RE_UP*S.re,reReady=()=>S.re<RE_LV.length&&S.lvl>=RE_LV[S.re];
@@ -510,7 +510,7 @@ function attack(){
   P.cd=j.cd;P.swing=.2;P.face=best.x<P.x?-1:1;
   if(S.job===2)sfx('cast'),bolts.push({x:P.x+P.face*12,y:P.y-14,m:best,tx:best.x,ty:best.y});
   else if(S.job===1){P.spin=.2;for(const m of mobs.filter(m=>mobDist(m)<j.range).sort((a,b)=>mobDist(a)-mobDist(b)).slice(0,6))hurtMob(m,j.mul*(m===best?1:.42))}
-  else{hurtMob(best,j.mul);if(S.job===3)for(const m of mobs.filter(m=>m!==best&&mobDist(m)<j.range).slice(0,P.clone>0?6:2))hurtMob(m,j.mul*(P.clone>0?.8:.2))}
+  else{hurtMob(best,j.mul);if(S.job===3)for(const m of mobs.filter(m=>m!==best&&mobDist(m)<j.range).slice(0,P.clone>0?6:2))hurtMob(m,j.mul*(P.clone>0?.55:.2))}
 }
 /* ---------- 필살기 ---------- */
 function useSkill(){

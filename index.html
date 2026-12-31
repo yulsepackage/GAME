@@ -172,7 +172,7 @@ button.on,.big,#endGo,#intro button{border-color:#ffcf8a #7a3f10 #6a340c #efae62
     <div class="row" id="hudR" style="flex-wrap:wrap;gap:4px 6px"><span class="stat" id="st1"></span><span style="flex:1"></span><span class="stat" id="rk" style="color:#ffd86b"></span><span class="stat" id="st2"></span><button id="bPot" class="pt" aria-label="피물약 마시기 (3)"><svg viewBox="0 0 32 32" stroke="#2a2030" stroke-width="1.6" stroke-linejoin="round"><path d="M12 6H20V13Q27 16 27 22 27 30 16 30 5 30 5 22 5 16 12 13Z" fill="#dfe9ee"/><path d="M7 20H25Q27 29 16 29 5 29 7 20Z" fill="#e0303a" stroke="none"/><path d="M11 2H21V7H11Z" fill="#8a5a30"/><path d="M10 19Q9 23 11 25" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg><b></b><small>3</small></button><button id="bMpot" class="pt" aria-label="마나물약 마시기 (4)"><svg viewBox="0 0 32 32" stroke="#2a2030" stroke-width="1.6" stroke-linejoin="round"><path d="M12 6H20V13Q27 16 27 22 27 30 16 30 5 30 5 22 5 16 12 13Z" fill="#dfe9ee"/><path d="M7 20H25Q27 29 16 29 5 29 7 20Z" fill="#3d7bea" stroke="none"/><path d="M11 2H21V7H11Z" fill="#8a5a30"/><path d="M10 19Q9 23 11 25" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg><b></b><small>4</small></button><button id="bSave" data-k="저장 옮기기" style="padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap" aria-label="저장 옮기기">💾</button><button id="bMe" data-k="캐릭터 (A)" aria-label="캐릭터 정보" style="padding:5px 8px;font-size:13px">🧑</button><button id="bBag" data-k="인벤토리 (I)" aria-label="인벤토리" style="padding:5px 8px;font-size:13px">🎒</button><button id="bMute" data-k="소리" aria-label="소리: 모두, 효과음만, 끄기" style="padding:5px 8px;font-size:13px">🔊</button></div>
   </div>
   <div id="menu"></div>
-  <div id="zone"><button id="prev">◀</button><div id="zname"></div><button id="next">▶</button><button id="home" aria-label="마을로 돌아가기">🏠</button></div>
+  <div id="zone"><div id="zname"></div><button id="home" aria-label="마을로 돌아가기">🏠</button></div>
   <div id="bag"></div>
   <canvas id="cv"></canvas>
   <button id="bM0" class="mag" hidden><b></b><span></span></button><button id="bM1" class="mag" hidden><b></b><span></span></button>
@@ -180,7 +180,7 @@ button.on,.big,#endGo,#intro button{border-color:#ffcf8a #7a3f10 #6a340c #efae62
   <button id="bSkill" hidden><b></b><span></span><i></i></button>
   <div id="dock">
     <div id="dockL"></div>
-    <div id="chat"><div id="log" aria-label="채팅과 알림"></div><div id="chatRow"><input id="chatIn" maxlength="60" placeholder="채팅 쓰기" autocomplete="off" aria-label="채팅 쓰기"><button id="chatGo">전송</button></div></div>
+    <div id="chat"><div id="log" aria-label="채팅과 알림"></div><div id="chatRow"><input id="chatIn" maxlength="60" placeholder="채팅 · @이동 광산1층" autocomplete="off" aria-label="채팅 쓰기"><button id="chatGo">전송</button></div></div>
     <div id="vit"><div class="orb hp" id="ohp"><i id="hpb"></i><span id="hpt"></span></div><div class="orb mp"><i id="mpb"></i><span id="mpt"></span></div><div id="potBox"></div></div>
   </div>
 </div>
@@ -199,9 +199,10 @@ button.on,.big,#endGo,#intro button{border-color:#ffcf8a #7a3f10 #6a340c #efae62
     <li><b>🗼 시련의 탑</b> — 층마다 길이 바뀌는 30층 미로입니다. 몬스터를 모두 물리치면 위층 계단이 열리고, 처음 깬 층마다 보상을 줍니다.</li>
     <li><b>💍 반지</b> — 대장 몬스터가 특별한 능력의 반지를 떨어뜨립니다. 두 개까지 낄 수 있습니다.</li>
     <li><b>🧍 장비</b> — 캐릭터 정보(A 키)에 내 캐릭터가 서 있습니다. 아래에 있는 「벗어 둔 장비」를 몸에 끌어다 놓으면 입고, 몸 밖으로 끌면 벗습니다. 인벤토리(I 키)에서는 장비를 누르고 「착용하기」를 누르세요.</li>
+    <li><b>🚪 지역 이동</b> — 채팅창에 <b>@이동 광산1층</b>, <b>@이동 마을</b>, <b>@이동 초원</b>처럼 쓰면 바로 이동합니다. <b>@이동</b>만 쓰면 갈 수 있는 곳이 모두 나옵니다.</li>
     <li><b>💬 채팅창</b> — 화면 아래 가운데에 알림이 쌓이고, 엔터 키나 입력 칸을 눌러 말을 쓸 수 있습니다. 혼자 하는 게임이라 쓴 말은 내 화면에만 보입니다.</li>
     <li><b>메뉴 버튼</b> — 🧑 캐릭터 정보(A 키), 🎒 인벤토리(I 키), 💾 저장 옮기기, 🔊 소리. 캐릭터 정보 맨 아래 「캐릭터 변경」에서 다른 캐릭터로 바꿀 수 있습니다(5명까지). 마을 📦 보관함에는 골드와 광석을 안전하게 넣어 둘 수 있습니다.</li>
-    <li><b>⛏️ 광산</b> — 먼저 마을 상점에서 광부 곡괭이(30골드)를 사서 무기 칸에 착용해야 광물이 캐집니다. Q 키나 화면의 버튼으로 무기와 곡괭이를 바꿔 듭니다. 광석 하나를 캐는 데 약 30초가 걸리고, 때릴 때마다 광부 경험치(최고 레벨 99)가 오릅니다. 오른쪽 위 작은 지도에 광석이 색깔 점으로 보입니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 때릴 때마다 광부 경험치가 조금씩 깎이고, 다 떨어지면 레벨이 내려갑니다! 10레벨 넘게 높은 광물은 캘 수 없습니다.</li>
+    <li><b>⛏️ 광산</b> — 먼저 마을 상점에서 광부 곡괭이(30골드)를 사서 무기 칸에 착용해야 광물이 캐집니다. Q 키나 화면의 버튼으로 무기와 곡괭이를 바꿔 듭니다. 광석 하나를 캐는 데 약 30초가 걸리고, 때릴 때마다 광부 경험치(최고 레벨 99)가 오릅니다. 오른쪽 위 작은 지도에 광석이 색깔 점으로 보입니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 때릴 때마다 광부 경험치가 깎이고(레벨 차이가 클수록 더 많이), 다 떨어지면 레벨이 내려갑니다! 10레벨 넘게 높은 광물은 캘 수 없습니다.</li>
     <li><b>⚜️ 승급</b> — 레벨은 250까지 있습니다. 레벨 120부터 20레벨마다 마을의 승급관에게 가서 1승급부터 7승급까지 할 수 있습니다.</li>
     <li><b>⭐ 환생</b> — 레벨 40부터 마을의 환생 제단에서 레벨 1로 돌아가는 대신 영원히 강해질 수 있습니다. 장비와 광부 레벨은 그대로입니다.</li>
     <li><b>👑 마왕</b> — 마지막 사냥터 마왕성에서 레벨 95부터 마왕에게 도전할 수 있습니다.</li>
@@ -634,7 +635,7 @@ function setMode(m,from,king){
   if(king)spawnKing();
   else if(m==='hunt'){const n=tower?14+Math.floor(tower/3):60;if(tower){const D={},a=cellOf(P.x,P.y),Q=[a];D[a]=0;while(Q.length){const c=Q.shift();twExit=c;for(const o of cells[c])if(D[o]===undefined){D[o]=D[c]+1;Q.push(o)}}if(tower%5===0)spawnMob(true)}for(let i=0;i<n;i++)spawnMob(false)}
   else if(m==='mine')for(let v=0;v<veins.length;v++)for(let i=0;i<VEIN_N;i++)spawnNode(v)
-  $('home').hidden=m==='town';$('prev').style.visibility=$('next').style.visibility=m==='town'||king||tower?'hidden':'visible';
+  $('home').hidden=m==='town';
   hud();
   if(m==='hunt'&&S.hold)toast('⛏️ 곡괭이를 들고 있습니다. 무기로 바꿔 드세요');
 }
@@ -663,15 +664,15 @@ function gainMine(n){
 }
 // 위험한 광물은 때릴 때마다 다음 레벨까지 필요한 경험치의 0.3%를 잃는다. 다 떨어지면 레벨이 내려간다
 // 10레벨 넘게 높은 광물은 깎이기만 하고 튕겨 나온다. 캘 수 있으면 true
-const RISK_LOSS=.003,RISK_MAX=10;
+const RISK_LOSS=.0003,RISK_MAX=10; // 한 번 때릴 때 깎이는 비율 = 레벨 차이 x 0.03% (차이 10이면 0.3%, 90이면 2.7%)
 function riskHit(n){
-  const o=ORES[n.tier],hard=S.mlv<=1||ORE_LV[n.tier]-S.mlv>RISK_MAX,l0=S.mlv,lose=Math.max(1,Math.round(mNeed()*RISK_LOSS));let got=Math.min(lose,S.mxp);S.mxp-=lose;
+  const o=ORES[n.tier],hard=S.mlv<=1||ORE_LV[n.tier]-S.mlv>RISK_MAX,l0=S.mlv,lose=Math.max(1,Math.round(mNeed()*RISK_LOSS*(ORE_LV[n.tier]-S.mlv)));let got=Math.min(lose,S.mxp);S.mxp-=lose;
   if(S.mxp<0){if(S.mlv>1){S.mlv--;S.mxp=Math.max(0,mNeed()+S.mxp);got=lose}else S.mxp=0}
   const down=S.mlv<l0;if(!n.paid||down||hard)sfx('bad');
   fl(P.x+rnd(-10,10),P.y-40,down?'광부 레벨 -1':got?`경험치 -${got.toLocaleString()}`:'튕겨 나감!','#ff6b6b',down);
   if(down)toast(`⚠️ 무리한 채굴! 광부 레벨이 ${S.mlv}(으)로 내려갔습니다`);
   if(hard){P.mark=null;P.tx=P.ty=null;toast(`${o.n}(Lv.${ORE_LV[n.tier]})은 너무 단단해서 캘 수 없습니다!`)}
-  else if(!n.paid)toast('⚠️ 무리한 채굴! 때릴 때마다 광부 경험치가 깎입니다');
+  else if(!n.paid)toast('⚠️ 무리한 채굴! 때릴 때마다 광부 경험치가 깎이고, 레벨 차이가 클수록 더 깎입니다');
   n.paid=true;if(down)save();return !hard;
 }
 /* ---------- 의뢰: 0 채굴(할아버지), 1 사냥(농부), 2 대장 사냥(아이) ---------- */
@@ -1703,14 +1704,44 @@ function hud(){
   else{$('zname').textContent=`광산 ${S.floor+1}층 · ${ORES[S.floor].n} Lv.${ORE_LV[S.floor]}`;
     $('bag').innerHTML=`⛏️ ${S.pick?`곡괭이 ${S.pick}단계${S.hold?'':' <b style="color:#ff9d7a">(안 들었음)</b>'}`:'<b style="color:#ff9d7a">곡괭이 없음 (상점에서 판매)</b>'} &nbsp; `+ORES.map((o,i)=>Math.abs(i-S.floor)<=1?`${dot(i)}${o.n} ${S.ore[i]}`:'').filter(Boolean).join(' &nbsp; ');}
 }
-function zoneMove(d){
-  if(mode==='town'||kingOn||tower)return;
-  if(mode==='hunt'){const n=S.stage+d;if(n<0||n>=STAGES.length)return;
-    if(S.lvl<STAGES[n].req)return toast(`「${STAGES[n].n}」: 레벨 ${STAGES[n].req}부터 갈 수 있습니다`);
-    S.stage=n}
-  else{const n=S.floor+d;if(n<0||n>LAST)return;
-    S.floor=n;if(risky(n))toast(`⚠️ 이 층의 ${ORES[n].n}(Lv.${ORE_LV[n]})은 아직 위험합니다. 광부 레벨 ${ORE_LV[n]-RISK+1}부터 안전합니다`)}
-  setMode(mode);save();
+/* ---------- 채팅 명령어: @이동 광산1층 ---------- */
+const cmdSay=(t,c='#9fe0a8')=>log(t,c),flat=t=>t.replace(/[\s「」·~]/g,'');
+function cmdHelp(){
+  cmdSay('📜 @이동 뒤에 갈 곳을 적으세요. 예) @이동 마을 · @이동 광산1층 · @이동 초원 · @이동 사냥터2');
+  cmdSay(`⛏️ 광산1층 ~ 광산${ORES.length}층: 모두 갈 수 있습니다`);
+  const ok=STAGES.filter(o=>S.lvl>=o.req),nx=STAGES[ok.length];
+  cmdSay('⚔️ 사냥터: '+ok.map((o,i)=>`${i+1} ${o.n}`).join(' · ')+(nx?` (다음 ${nx.n}은 레벨 ${nx.req}부터)`:''));
+}
+// 적은 글에서 갈 곳을 찾는다. 못 찾으면 null
+function findPlace(t){
+  t=flat(t);if(/^(마을|집)$/.test(t))return{m:'town'};
+  let q=/^광산(\d*)층?$/.exec(t);if(q)return{m:'mine',i:q[1]?+q[1]-1:S.floor};
+  q=/^사냥터(\d*)번?$/.exec(t);if(q)return{m:'hunt',i:q[1]?+q[1]-1:S.stage};
+  t=t.replace(/^사냥터/,'');if(!t)return null;
+  const N=STAGES.map(o=>flat(o.n));let i=N.indexOf(t);if(i<0)i=N.findIndex(n=>n.startsWith(t));
+  if(i<0){const l=N.filter(n=>n.includes(t));if(l.length===1)i=N.indexOf(l[0])}
+  return i<0?null:{m:'hunt',i};
+}
+function goPlace(t){
+  if(!flat(t))return cmdHelp();
+  const bad=x=>cmdSay('⚠️ '+x,'#ff9d7a'),d=findPlace(t);
+  if(/탑|마왕의방/.test(flat(t)))return bad('그곳은 직접 걸어 들어가야 합니다');
+  if(!d){bad(`「${t.trim()}」은(는) 없는 곳입니다`);return cmdHelp()}
+  if(mode==='hunt'&&P.last<3)return bad('싸우는 중에는 이동할 수 없습니다. 잠시 피한 뒤 다시 입력하세요');
+  if(d.m==='mine'&&!(d.i>=0&&d.i<=LAST))return bad(`광산은 1층부터 ${ORES.length}층까지 있습니다`);
+  if(d.m==='hunt'){const o=STAGES[d.i];if(!o)return bad(`사냥터는 1부터 ${STAGES.length}까지 있습니다`);if(S.lvl<o.req)return bad(`「${o.n}」은(는) 레벨 ${o.req}부터 갈 수 있습니다 (지금 레벨 ${S.lvl})`)}
+  if(mode===d.m&&!kingOn&&!tower&&(d.m==='town'||(d.m==='mine'?S.floor:S.stage)===d.i))return bad('이미 그곳에 있습니다');
+  if(forgeOpen)closeForge();const from=mode;
+  if(d.m==='mine')S.floor=d.i;else if(d.m==='hunt')S.stage=d.i;
+  const nm=d.m==='town'?'🏠 마을':d.m==='mine'?`⛏️ 광산 ${d.i+1}층`:`⚔️ ${STAGES[d.i].n}`,jong=(nm.charCodeAt(nm.length-1)-44032)%28;
+  for(let i=toastQ.length-1;i>=0;i--)if(toastQ[i].startsWith('⚠️ 이 층의'))toastQ.splice(i,1); // 지난 층의 경고는 지운다
+  clearTimeout(toastT);showToast(nm+(jong&&jong!==8?'으로':'로')+' 이동했습니다');sfx('door');setMode(d.m,from);save();
+  if(d.m==='mine'&&risky(d.i))toast(`⚠️ 이 층의 ${ORES[d.i].n}(Lv.${ORE_LV[d.i]})은 아직 위험합니다. 광부 레벨 ${ORE_LV[d.i]-RISK+1}부터 안전합니다`);
+}
+function runCmd(t){
+  cmdSay(t,'#b9ad93');const c=t.slice(1).trim();
+  if(c.startsWith('이동'))goPlace(c.slice(2));else if(!c||/^(명령어|도움말|도움)$/.test(c))cmdHelp();
+  else{cmdSay(`⚠️ 「@${c}」은(는) 없는 명령어입니다`,'#ff9d7a');cmdHelp()}
 }
 
 /* ---------- 대장간 ---------- */
@@ -1987,7 +2018,7 @@ function renderSel(){
 function enter(i,nm){
   slot_=i;KEY=chKey(i);wrS('forgehero_slot',''+i);Object.assign(S,JSON.parse(DEF));load();if(nm)S.nm=nm;fixState();
   P.scd=P.cd=P.hurt=P.swing=0;P.last=9;P.low=false;floats.length=0;toastQ.length=0;$('log').innerHTML='';setMode('town');
-  closeForge();$('intro').hidden=!!S.seen;log(`${S.nm}님, 대장장이 용사의 마을에 오신 것을 환영합니다!`,'#ffd86b');if(matchMedia('(pointer:fine)').matches)log('엔터(Enter) 키를 누르면 채팅을 쓸 수 있습니다.','#9fc4e8');
+  closeForge();$('intro').hidden=!!S.seen;log(`${S.nm}님, 대장장이 용사의 마을에 오신 것을 환영합니다!`,'#ffd86b');log('채팅창에 「@이동 광산1층」처럼 쓰면 바로 이동합니다. 갈 수 있는 곳은 「@이동」만 쓰면 나옵니다.','#9fe0a8');if(matchMedia('(pointer:fine)').matches)log('엔터(Enter) 키를 누르면 채팅을 쓸 수 있습니다.','#9fc4e8');
 }
 function selAct(a,i){
   if(a==='cnew'){selNew=i;selAsk=-1}
@@ -2003,7 +2034,8 @@ function selAct(a,i){
 }
 /* ---------- 채팅 ---------- */
 let sayT=0,sayS='';
-function sendChat(){const i=$('chatIn'),t=i.value.replace(/\s+/g,' ').trim().slice(0,60);i.value='';if(t){log(`${S.nm||'나'}: ${t}`,'#fff');sayS=t.length>22?t.slice(0,22)+'…':t;sayT=performance.now()+4500}i.blur()}
+let sentT=0;
+function sendChat(){sentT=performance.now();const i=$('chatIn'),t=i.value.replace(/\s+/g,' ').trim().slice(0,60);i.value='';if(/^[@＠]/.test(t)){i.blur();runCmd('@'+t.slice(1));return}if(t){log(`${S.nm||'나'}: ${t}`,'#fff');sayS=t.length>22?t.slice(0,22)+'…':t;sayT=performance.now()+4500}i.blur()}
 let pending=null;
 const brief=o=>`${o.nm?`「${o.nm}」 `:''}${o.re?`환생 ${o.re}번 · `:''}캐릭터 Lv.${o.lvl}${' '+(JOBS[o.job]||JOBS[0]).n}${o.pr?` ${o.pr}승급`:''} · 광부 Lv.${o.mlv} · ${wName(o.wpn,o.job)} +${o.wpn}${o.arm?' · '+gName('arm',o.arm):''}${o.shd?' · '+gName('shd',o.shd):''} · 골드 ${o.gold}`;
 function openSave(){forgeOpen=true;mg=null;pending=null;save();$('forge').hidden=false;renderSave()}
@@ -2188,10 +2220,12 @@ $('forge').addEventListener('click',e=>{
 });
 
 /* ---------- 조작 ---------- */
+let imeGo=false;
+$('chatIn').addEventListener('compositionend',()=>{if(imeGo){imeGo=false;setTimeout(()=>{if($('chatIn').value)sendChat()},0)}});
 addEventListener('keydown',e=>{
   if(e.target.tagName==='TEXTAREA')return;
-  if(e.target.tagName==='INPUT'){if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();e.target.id==='chatIn'?sendChat():selAct('cok')}else if(e.key==='Escape')e.target.blur();return}
-  if(e.key==='Enter'&&!forgeOpen&&$('intro').hidden&&!endOn){e.preventDefault();$('chatIn').focus();return}
+  if(e.target.tagName==='INPUT'){if(e.isComposing||e.keyCode===229){if((e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter')&&e.target.id==='chatIn')imeGo=true;return}if(e.key==='Enter'){e.preventDefault();e.target.id==='chatIn'?sendChat():selAct('cok')}else if(e.key==='Escape')e.target.blur();return}
+  if(e.key==='Enter'&&(!forgeOpen||winOn)&&$('intro').hidden&&!endOn){e.preventDefault();if(performance.now()-sentT>200)$('chatIn').focus();return}
   if(e.code==='Space'){e.preventDefault();if(mg&&mg.type==='smelt')mg.hold=true;else if(mg&&!e.repeat)strike();
     else if(mode==='hunt'&&!e.repeat)useSkill();
     else if(mode==='town'&&!forgeOpen&&!e.repeat&&$('intro').hidden)P.talk=npcs.find(n=>n.near)||null;
@@ -2222,7 +2256,6 @@ cv.addEventListener('pointerdown',e=>{drag=true;pt(e);
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();if(drag&&(!P.snap||Math.hypot(e.clientX-r.left-P.hx,e.clientY-r.top-P.hy)>14))pt(e)});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>drag=false);
 $('home').onclick=()=>{if(forgeOpen||mode==='town')return;if(mode==='hunt'&&P.last<3)return toast('싸우는 중에는 돌아갈 수 없습니다. 잠시 피한 뒤 눌러 주세요');sfx('door');setMode('town',mode);save()};
-$('prev').onclick=()=>zoneMove(-1);$('next').onclick=()=>zoneMove(1);
 $('bPot').onclick=()=>usePotion('potion');$('bMpot').onclick=()=>usePotion('mpot');$('bSave').onclick=openSave;$('bMe').onclick=()=>openWin('me');$('bBag').onclick=()=>openWin('bag');$('endGo').onclick=closeEnding;$('bMute').textContent=sndIcon();$('bMute').onclick=()=>setSound(mute?0:nomus?1:2);
 $('bSwap').onclick=()=>{if(!forgeOpen)swapTo(S.hold?'wpn':'pick')};$('chatGo').onclick=sendChat;$('chatIn').addEventListener('focus',()=>{for(const k in keys)keys[k]=false});
 $('bSkill').addEventListener('pointerdown',e=>{e.preventDefault();useSkill()});

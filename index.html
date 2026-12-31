@@ -148,6 +148,7 @@ button.on,.big,#endGo,#intro button{border-color:#ffcf8a #7a3f10 #6a340c #efae62
     <li><b>✨ 마법</b> — 레벨 10과 30에 직업 훈련소에서 골드로 배웁니다. 파란 둥근 버튼(숫자 1·2)으로 쓰고, 마나는 저절로 차거나 몬스터를 잡으면 찹니다.</li>
     <li><b>📜 의뢰</b> — <b style="color:#ffd86b">!</b> 표시가 있는 주민을 누르면 의뢰를 줍니다. 달성하고 돌아오면 보상을 받습니다.</li>
     <li><b>⚔️ 사냥터</b> — 넓은 땅을 돌아다니며 떼 지어 다니는 몬스터를 몰아서 한꺼번에 잡고, 레벨과 골드를 올리세요. 오른쪽 위 작은 지도에 몬스터가 빨간 점으로 보이고, 🏠 버튼으로 마을에 돌아옵니다.</li>
+    <li><b>🗼 시련의 탑</b> — 층마다 길이 바뀌는 30층 미로입니다. 몬스터를 모두 물리치면 위층 계단이 열리고, 처음 깬 층마다 보상을 줍니다.</li>
     <li><b>💍 반지</b> — 대장 몬스터가 특별한 능력의 반지를 떨어뜨립니다. 위쪽 🎒 가방에서 낄 수 있습니다.</li>
     <li><b>위쪽 버튼</b> — 🧑 캐릭터 정보, 🎒 가방, 💾 저장 옮기기, 🔊 소리. 마을 📦 보관함에는 골드와 광석을 안전하게 넣어 둘 수 있습니다.</li>
     <li><b>⛏️ 광산</b> — 광석을 캐면 광부 레벨(최고 99)이 따로 오릅니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 광부 레벨이 깎입니다!</li>
@@ -186,7 +187,7 @@ const ORE_LV=[1,11,21,31,41,51,61,71,81,91],ORE_XP=[14,60,130,215,310,420,540,67
 const mSlow=l=>1+9*Math.exp(-Math.max(0,l-10)/8);
 const mNeed=()=>Math.round(12*Math.pow(S.mlv,1.5)*slow(S.mlv)*mSlow(S.mlv));
 const risky=t=>ORE_LV[t]-S.mlv>=RISK;
-const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false,arm:0,shd:0,job:0,ring:0,rg1:0,rg2:0,rg3:0,rg4:0,rg5:0,rg6:0,kwin:0,re:0,mp:62,s1:0,s2:0,s3:0,s4:0,s5:0,s6:0,s7:0,s8:0,st1:0,st2:0,st3:0,st4:0,bgold:0,bpot:0,bore:ORES.map(()=>0),bing:ORES.map(()=>0),
+const S={v:0,mlv:0,mxp:0,lvl:1,exp:0,hp:70,gold:0,wpn:0,pick:1,ore:ORES.map(()=>0),ingot:ORES.map(()=>0),potion:2,stage:0,floor:0,kills:0,seen:false,arm:0,shd:0,job:0,ring:0,rg1:0,rg2:0,rg3:0,rg4:0,rg5:0,rg6:0,kwin:0,re:0,mp:62,s1:0,s2:0,s3:0,s4:0,s5:0,s6:0,s7:0,s8:0,st1:0,st2:0,st3:0,st4:0,tw:0,bgold:0,bpot:0,bore:ORES.map(()=>0),bing:ORES.map(()=>0),
  qs0:0,qt0:0,qn0:0,qp0:0,qc0:0, qs1:0,qt1:0,qn1:0,qp1:0,qc1:0, qs2:0,qt2:0,qn2:0,qp2:0,qc2:0};
 
 // 몬스터 떼: 보통 몬스터는 수가 많은 대신 약하고 보상도 나뉜다. 대장과 마왕의 부하는 그대로
@@ -323,7 +324,7 @@ const TRACKS={
  mine:{b:74,r:52,sc:MIN,c:'14156451',m:'1...5....4..3...1...7.....5.....8...7....5..4...3...2...1.......',echo:1,v:.1}
 };
 let mus=null;
-const trackNow=()=>endOn?'end':kingOn?'king':mode==='town'?'town':mode==='mine'?'mine':S.stage<5?'hunt':'dark';
+const trackNow=()=>endOn?'end':kingOn?'king':tower?'dark':mode==='town'?'town':mode==='mine'?'mine':S.stage<5?'hunt':'dark';
 const deg=(T,d,o=0)=>440*Math.pow(2,(T.r+12*o+12*Math.floor(d/7)+T.sc[((d%7)+7)%7]-69)/12);
 function note(g,t,f,d,type,v,a=.012){const o=AC.createOscillator(),e=AC.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+a);e.gain.exponentialRampToValueAtTime(.0001,t+Math.max(d,a+.05));o.connect(e);e.connect(g);o.start(t);o.stop(t+d+.08)}
 function drum(g,t,f,d,v){const o=AC.createBufferSource(),e=AC.createGain(),q=AC.createBiquadFilter();o.buffer=nbuf;q.type=f>2000?'highpass':'lowpass';q.frequency.value=f;env(e,t,v,d);o.connect(q);q.connect(e);e.connect(g);o.start(t,Math.random()*.4,d+.02)}
@@ -367,7 +368,56 @@ const cv=$('cv');let cx=cv.getContext('2d');
 // W,H는 세계 크기, VW,VH는 보이는 화면 크기, CX,CY는 화면 왼쪽 위가 가리키는 세계 위치
 let W=300,H=300,VW=300,VH=300,CX=0,CY=0,ponds=[],props=[];
 const BIG=[1700,1300],isBig=()=>mode==='hunt'&&!kingOn;
-function worldSize(){const b=isBig();W=b?Math.max(VW,BIG[0]):VW;H=b?Math.max(VH,BIG[1]):VH;camera()}
+/* ---------- 시련의 탑: 층마다 새로 만들어지는 미로 ----------
+   tower는 지금 층(0이면 탑 밖), S.tw는 끝까지 깬 가장 높은 층 */
+const TW_MAX=30,GX=5,GY=4;let tower=0,walls=[],cells=[],twDone=false;
+const SI=()=>tower?Math.min(9,Math.floor((tower-1)/3)):S.stage;
+// 층이 오를수록 사냥터 사이의 세기를 이어서 강해진다
+function twSt(f){const i=Math.floor((f-1)/3),k=((f-1)%3)/3,a=STAGES[i],b=STAGES[i+1],o={...a};for(const q of['hp','atk','exp','gold'])o[q]=a[q]+((b?b[q]:a[q]*1.25)-a[q])*k;o.req=Math.min(99,Math.round(a.req+((b?b.req:102)-a.req)*k));return o}
+const ST=()=>tower?twSt(tower):STAGES[S.stage];
+function makeMaze(){
+  walls=[];cells=[];const w=W/GX,h=H/GY,t=13,id=(x,y)=>y*GX+x;for(let i=0;i<GX*GY;i++)cells.push([]);
+  const open=new Set(),seen=new Set([id(2,GY-1)]),st=[[2,GY-1]];
+  while(st.length){const [x,y]=st[st.length-1],n=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[x+d[0],y+d[1]]).filter(q=>q[0]>=0&&q[1]>=0&&q[0]<GX&&q[1]<GY&&!seen.has(id(...q)));
+    if(!n.length){st.pop();continue}const q=n[Math.floor(Math.random()*n.length)];seen.add(id(...q));open.add([id(x,y),id(...q)].sort((a,b)=>a-b).join());st.push(q)}
+  const R=(x,y,a,b)=>walls.push({wall:true,x,y,w:a,h:b});
+  for(let y=0;y<GY;y++)for(let x=0;x<GX;x++)for(const [dx,dy] of[[1,0],[0,1]]){
+    const X=x+dx,Y=y+dy;if(X>=GX||Y>=GY)continue;const a=id(x,y),b=id(X,Y),o=open.has(a+','+b)||Math.random()<.25;
+    if(o){cells[a].push(b);cells[b].push(a)}
+    // 문이 있는 벽은 가운데 96칸을 비운다
+    if(dx){const px=X*w-t,py=y*h;if(o){R(px,py,t*2,h/2-48);R(px,py+h/2+48,t*2,h/2-48)}else R(px,py,t*2,h)}
+    else{const px=x*w,py=Y*h-t;if(o){R(px,py,w/2-48,t*2);R(px+w/2+48,py,w/2-48,t*2)}else R(px,py,w,t*2)}}
+  R(0,0,W,30);R(0,0,12,H);R(W-12,0,12,H);R(0,H-12,W,12);
+  for(let i=0;i<GX*GY;i++)if(Math.random()<.5){const c=cellMid(i);props.push({prop:true,k:Math.random()<.6?'braz':'col',x:c.x+(Math.random()<.5?-1:1)*(w/2-44),y:c.y+(Math.random()<.5?-1:1)*(h/2-44)+8,z:.85})}
+}
+const cellOf=(x,y)=>Math.min(GY-1,Math.max(0,Math.floor(y/(H/GY))))*GX+Math.min(GX-1,Math.max(0,Math.floor(x/(W/GX))));
+const cellMid=i=>({x:(i%GX+.5)*W/GX,y:(Math.floor(i/GX)+.5)*H/GY});
+const inWall=(x,y,g)=>walls.some(q=>x>q.x-g&&x<q.x+q.w+g&&y>q.y-g&&y<q.y+q.h+g);
+// 두 곳 사이에 벽이 없는가 (g: 몸 두께)
+function clearLine(ax,ay,bx,by,g=0){
+  for(const q of walls){let a=0,b=1,ok=true;for(const [p,d,lo,hi] of[[ax,bx-ax,q.x-g,q.x+q.w+g],[ay,by-ay,q.y-g,q.y+q.h+g]]){
+    if(Math.abs(d)<1e-6){if(p<=lo||p>=hi){ok=false;break}}else{let u=(lo-p)/d,v=(hi-p)/d;if(u>v)[u,v]=[v,u];a=Math.max(a,u);b=Math.min(b,v);if(a>=b){ok=false;break}}}
+    if(ok)return false}
+  return true;
+}
+// 벽을 돌아서 가는 길의 다음 지점. 발 위치(y+10) 기준
+function nextWay(o,tx,ty){
+  const x=o.x,y=o.y+10,A=cellOf(x,y),B=cellOf(tx,ty+10);if(A===B||clearLine(x,y,tx,ty+10,13))return[tx,ty];
+  const D={[B]:0},Q=[B];while(Q.length&&D[A]===undefined){const c=Q.shift();for(const n of cells[c])if(D[n]===undefined){D[n]=D[c]+1;Q.push(n)}}
+  const n=cells[A].filter(c=>D[c]!==undefined).sort((p,q)=>D[p]-D[q])[0];if(n===undefined)return[tx,ty];
+  const a=cellMid(A),b=cellMid(n),hz=Math.abs(b.x-a.x)>1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,sg=hz?Math.sign(b.x-a.x):Math.sign(b.y-a.y),off=hz?Math.abs(y-my):Math.abs(x-mx),k=off>26?-34:42;
+  return hz?[mx+sg*k,my-10]:[mx,my+sg*k-10];
+}
+function towerGo(f){tower=Math.min(TW_MAX,Math.max(1,f));setMode('hunt','tower');toast(`🗼 시련의 탑 ${f}층${f%5===0?' · 대장이 지키고 있습니다!':''}`);save()}
+function towerClear(){
+  twDone=true;const st=ST(),first=tower>S.tw,top=cellMid(twExit);portals.push({fx:top.x/W,fy:top.y/H,hold:1.5,to:'up',l:tower<TW_MAX?'🪜 위층으로':'🏠 탑 나가기'});
+  sfx('win');fx.push({k:'burst',x:P.x,y:P.y,r:60,t:0,d:.8,gold:true});
+  if(first){S.tw=tower;const g=Math.round(st.gold*(tower%5?20:50)),t=Math.min(LAST,SI()),n=tower%5?2:5;S.gold+=g;S.ingot[t]+=n;S.potion=Math.min(9,S.potion+1);
+    toast(tower===TW_MAX?`🏆 시련의 탑 꼭대기 정복! 골드 ${g.toLocaleString()} · ${ORES[t].n} 주괴 ${n}개`:`🗼 ${tower}층 첫 정복! 골드 ${g.toLocaleString()} · ${ORES[t].n} 주괴 ${n}개 · 물약 1개`)}
+  else toast(`${tower}층의 몬스터를 모두 물리쳤습니다. 🪜 계단이 열렸습니다`);save();hud();
+}
+let twExit=0;
+function worldSize(){const b=isBig();W=b?Math.max(VW,tower?1200:BIG[0]):VW;H=b?Math.max(VH,tower?960:BIG[1]):VH;camera()}
 function camera(){CX=Math.max(0,Math.min(W-VW,P.x-VW/2));CY=Math.max(0,Math.min(H-VH,P.y-VH*.52))}
 function resize(){
   const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
@@ -396,12 +446,13 @@ const pp=p=>({x:p.fx*W,y:p.fy<0?H-42:Math.max(118,p.fy*H)});
 const P={x:150,y:150,tx:null,ty:null,cd:0,swing:0,hurt:0,last:9,face:1};
 const keys={};
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function freeSpot(minD){let x,y,t=0;do{x=rnd(30,W-30);y=rnd(44,H-44);t++}while((Math.hypot(x-P.x,y-P.y)<minD||Math.hypot(x-W/2,y-(H-42))<80||nodes.some(n=>Math.abs(n.x-x)<78&&Math.abs(n.y-y)<62)||inPond(x,y,14))&&t<80);return{x,y}}
+function freeSpot(minD){let x,y,t=0;do{x=rnd(30,W-30);y=rnd(44,H-44);t++}while((Math.hypot(x-P.x,y-P.y)<minD||Math.hypot(x-W/2,y-(H-42))<80||nodes.some(n=>Math.abs(n.x-x)<78&&Math.abs(n.y-y)<62)||inPond(x,y,14)||(tower&&inWall(x,y+10,16)))&&t<(tower?400:80));return{x,y}}
 /* 땅 만들기: 연못은 돌아가야 하고, 나무와 바위는 부딪친다 */
 const roadX=y=>W/2+Math.sin((H-y)/H*5.2)*W*.13;
 const inPond=(x,y,g=0)=>ponds.some(q=>Math.hypot((x-q.x)/(q.rx+g),(y-q.y)/(q.ry+g))<1);
 const PROP=[['tree'],['tree','tree','tree2'],['rock','crys'],['pine'],['dead','tree2'],['cact','rock'],['tomb','dead'],['col','rock'],['lava','rock'],['braz','col']];
 function makeLand(){
+  if(tower){makeMaze();return}
   const far=(x,y,d)=>Math.hypot(x-W/2,y-(H-120))>d&&Math.hypot(x-W/2,y-H*.16)>d*.7;
   for(let t=0;t<200&&ponds.length<(S.stage===9?0:6);t++){const rx=rnd(70,170),ry=rx*rnd(.5,.7),x=rnd(60,W-60),y=rnd(110,H-110);
     if(far(x,y,rx+160)&&Math.abs(x-roadX(y))>rx+50&&!ponds.some(q=>Math.hypot(q.x-x,(q.y-y)*1.4)<q.rx+rx+70))ponds.push({x,y,rx,ry,s:rnd(0,6)})}
@@ -411,16 +462,18 @@ function makeLand(){
 }
 // 막힌 곳에서 밀어내고, 가려는 방향 쪽으로 미끄러지게 한다
 function pushOut(o,tx,ty,dt){
+  if(tower)for(let t=0;t<2;t++)for(const q of walls){const g=12,x=o.x,y=o.y+10;if(x<=q.x-g||x>=q.x+q.w+g||y<=q.y-g||y>=q.y+q.h+g)continue;
+    const L=x-q.x+g,R=q.x+q.w+g-x,T=y-q.y+g,B=q.y+q.h+g-y,m=Math.min(L,R,T,B);if(m===L)o.x-=L;else if(m===R)o.x+=R;else if(m===T)o.y-=T;else o.y+=B}
   const slide=(nx,ny)=>{const s=(tx-o.x)*-ny+(ty-o.y)*nx>=0?1:-1;o.x+=-ny*s*60*dt;o.y+=nx*s*60*dt};
   for(const q of ponds){const a=q.rx+9,b=q.ry+5,ux=(o.x-q.x)/a,uy=(o.y+8-q.y)/b,d=Math.hypot(ux,uy);if(d<1){const k=1/Math.max(d,.05);o.x=q.x+ux*k*a;o.y=q.y+uy*k*b-8;const l=Math.hypot(ux/a,uy/b)||1;slide(ux/a/l,uy/b/l)}}
   for(const q of props){const ex=o.x-q.x,ey=o.y+10-q.y,d=Math.hypot(ex,ey);if(d<17){const nx=d>.1?ex/d:1,ny=d>.1?ey/d:0;o.x=q.x+nx*17;o.y=q.y+ny*17-10;slide(nx,ny)}}
 }
 function spawnMob(boss){
-  const st=STAGES[S.stage],h=boss||kingOn?{hp:1,atk:1}:HM;let p=freeSpot(Math.min(170,W*0.35));
+  const st=ST(),h=boss||kingOn?{hp:1,atk:1}:tower?{hp:.8,atk:1}:HM;let p=freeSpot(Math.min(170,W*0.35));
   // 절반 넘게는 이미 있는 무리 곁에 나타난다
   const pal=!boss&&Math.random()<(isBig()?.86:.6)?mobs[Math.floor(Math.random()*mobs.length)]:null;
-  if(pal){const q={x:Math.min(W-30,Math.max(30,pal.x+rnd(-60,60))),y:Math.min(H-44,Math.max(44,pal.y+rnd(-50,50)))};if(Math.hypot(q.x-P.x,q.y-P.y)>(isBig()?170:120)&&!inPond(q.x,q.y,12)&&(!isBig()||mobs.filter(o=>Math.hypot(o.x-q.x,o.y-q.y)<150).length<8))p=q}
-  if(boss&&isBig())for(let t=0;t<40;t++){const a=Math.random()*6.28,x=P.x+Math.cos(a)*230,y=P.y+Math.sin(a)*190;if(x>40&&x<W-40&&y>60&&y<H-60&&!inPond(x,y,20)){p={x,y};break}}
+  if(pal){const q={x:Math.min(W-30,Math.max(30,pal.x+rnd(-60,60))),y:Math.min(H-44,Math.max(44,pal.y+rnd(-50,50)))};if(Math.hypot(q.x-P.x,q.y-P.y)>(isBig()?170:120)&&!inPond(q.x,q.y,12)&&!(tower&&inWall(q.x,q.y+10,14))&&(!isBig()||mobs.filter(o=>Math.hypot(o.x-q.x,o.y-q.y)<150).length<8))p=q}
+  if(boss&&tower){const c=cellMid(twExit);p={x:c.x,y:c.y}}else if(boss&&isBig())for(let t=0;t<40;t++){const a=Math.random()*6.28,x=P.x+Math.cos(a)*230,y=P.y+Math.sin(a)*190;if(x>40&&x<W-40&&y>60&&y<H-60&&!inPond(x,y,20)){p={x,y};break}}
   const m={x:p.x,y:p.y,max:st.hp*(boss?6:h.hp),atk:st.atk*(boss?1.6:h.atk),boss:!!boss,cd:0.5,wt:0,tx:p.x,ty:p.y,hit:0,aggro:false};
   m.hp=m.max;mobs.push(m);
 }
@@ -433,20 +486,21 @@ function spawnNode(){
   nodes.push({x:p.x,y:p.y,tier,hp:ORE_HP[tier],max:ORE_HP[tier],hit:0,seed:Math.random()*9});
 }
 function setMode(m,from,king){
+  if(from==='hunt'&&tower)from='tower';if(m!=='hunt'||from!=='tower'||king)tower=0;walls=[];cells=[];twDone=false;
   mode=m;kingOn=!!king;ponds=[];props=[];worldSize();zones=[];mobs=[];nodes=[];floats=[];timers=[];bolts=[];fx=[];P.inv=P.regen=P.plague=P.wolf=0;wolves=[];P.whirl=P.guard=P.pull=P.clone=P.gcd=0;stageKills=0;P.tx=P.ty=null;P.mark=null;P.talk=null;
   if(m==='town'){
-    portals=[{fx:.2,fy:.4,to:'mine',l:'⛏️ 광산 입구'},{fx:.8,fy:.4,to:'hunt',l:'⚔️ 사냥터 문'},{fx:.5,fy:.34,to:'forge',l:'🔥 대장간'},{fx:.2,fy:.88,to:'shop',l:'🛒 상점'},{fx:HOUSE.fx,fy:HOUSE.fy,to:'job',l:'🎓 직업 훈련소'},{fx:.5,fy:.84,to:'box',l:'📦 보관함'},{fx:.15,fy:.535,to:'altar',l:'⭐ 환생 제단'}];
+    portals=[{fx:.2,fy:.4,to:'mine',l:'⛏️ 광산 입구'},{fx:.8,fy:.4,to:'hunt',l:'⚔️ 사냥터 문'},{fx:.5,fy:.34,to:'forge',l:'🔥 대장간'},{fx:.2,fy:.88,to:'shop',l:'🛒 상점'},{fx:HOUSE.fx,fy:HOUSE.fy,to:'job',l:'🎓 직업 훈련소'},{fx:.5,fy:.84,to:'box',l:'📦 보관함'},{fx:.15,fy:.535,to:'altar',l:'⭐ 환생 제단'},{fx:.89,fy:.575,to:'tower',l:'🗼 시련의 탑'}];
     npcs=NPCS.map((n,i)=>({i,e:n.e,lines:n.lines,li:0,hx:n.fx,hy:n.fy,x:n.fx*W,y:n.fy*H,tx:n.fx*W,ty:n.fy*H,wt:1,near:false}));
     const src=portals.find(p=>p.to===from);
     if(src){const q=pp(src);P.x=q.x+(from==='mine'?55:0);P.y=q.y+(from==='mine'?40:64)}else{P.x=W/2;P.y=H*.66}
-  }else{npcs=[];portals=[{fx:.5,fy:-1,to:'town',l:'🏠 마을로'}];P.x=W/2;P.y=H-140;
-    if(m==='hunt'&&S.stage===STAGES.length-1&&!king)portals.push({fx:.5,fy:.16,to:'king',l:'👑 마왕의 방'})}
+  }else{npcs=[];portals=[{fx:.5,fy:tower?1-72/H:-1,to:'town',l:'🏠 마을로'}];P.x=W/2;P.y=H-140;
+    if(m==='hunt'&&S.stage===STAGES.length-1&&!king&&!tower)portals.push({fx:.5,fy:.16,to:'king',l:'👑 마왕의 방'})}
   if(isBig())makeLand();camera();
   decor=[];for(let i=0;i<(isBig()?260:46);i++)decor.push({x:Math.random(),y:Math.random(),r:rnd(3,9)});
   if(king)spawnKing();
-  else if(m==='hunt'){const n=60;for(let i=0;i<n;i++)spawnMob(false)}
+  else if(m==='hunt'){const n=tower?14+Math.floor(tower/3):60;if(tower){const D={},a=cellOf(P.x,P.y),Q=[a];D[a]=0;while(Q.length){const c=Q.shift();twExit=c;for(const o of cells[c])if(D[o]===undefined){D[o]=D[c]+1;Q.push(o)}}if(tower%5===0)spawnMob(true)}for(let i=0;i<n;i++)spawnMob(false)}
   else if(m==='mine'){const n=W*H>260000?9:7;for(let i=0;i<n;i++)spawnNode()}
-  $('home').hidden=m==='town';$('prev').style.visibility=$('next').style.visibility=m==='town'||king?'hidden':'visible';
+  $('home').hidden=m==='town';$('prev').style.visibility=$('next').style.visibility=m==='town'||king||tower?'hidden':'visible';
   hud();
 }
 function fl(x,y,txt,c,big){floats.push({x,y,txt,c,t:0,big})}
@@ -545,7 +599,7 @@ function hurtMob(m,k,sure){
   if(m.hp<=0)kill(m);
 }
 const spell=(m,k,sure)=>hurtMob(m,k*(1+stV(4)),sure);
-const mobDist=m=>Math.hypot(m.x-P.x,m.y-P.y)-(m.king?30:m.boss?16:0);
+const mobDist=m=>Math.hypot(m.x-P.x,m.y-P.y)-(m.king?30:m.boss?16:0)+(tower&&!clearLine(m.x,m.y+10,P.x,P.y+10)?1e5:0);
 function attack(){
   const j=job();let best=null,bd=j.range;
   for(const m of mobs){const d=mobDist(m);if(d<bd){bd=d;best=m}}
@@ -576,7 +630,7 @@ function useSkill(){
   else{
     const bx=P.x,by=P.y;P.tx=P.ty=null;P.inv=L.length*.1+.35;P.cd=P.inv;
     L.forEach((m,i)=>timers.push({t:.01+i*.1,f:()=>{
-      const ox=P.x,oy=P.y,a=Math.random()*6.28;P.x=Math.min(W-16,Math.max(16,m.x+Math.cos(a)*26));P.y=Math.min(H-20,Math.max(26,m.y+Math.sin(a)*20));
+      const ox=P.x,oy=P.y,a=Math.random()*6.28;P.x=Math.min(W-16,Math.max(16,m.x+Math.cos(a)*26));P.y=Math.min(H-20,Math.max(26,m.y+Math.sin(a)*20));if(tower&&inWall(P.x,P.y+10,12)){P.x=m.x;P.y=m.y}
       P.face=m.x<P.x?-1:1;P.swing=.1;fx.push({k:'cut',x:ox,y:oy,x2:m.x,y2:m.y,t:0,d:.28});spell(m,1.15,true)}}));
     timers.push({t:L.length*.1+.1,f:()=>{fx.push({k:'cut',x:P.x,y:P.y,x2:bx,y2:by,t:0,d:.2});P.x=bx;P.y=by}});
   }
@@ -655,9 +709,9 @@ function moveBolts(dt){
 // 대장 몬스터: 첫 반지는 절반 확률, 그다음부터 10%. 같은 반지는 ★이 오르고, 사냥터마다 올릴 수 있는 ★에 한계가 있다
 function ringDrop(m){
   const own=[1,2,3,4,5,6].some(i=>S['rg'+i]>0);if(Math.random()>=(own?.1:.5))return;
-  const i=1+Math.floor(Math.random()*6),k='rg'+i,cap=Math.min(10,S.stage+2),r=RINGS[i];
+  const i=1+Math.floor(Math.random()*6),k='rg'+i,cap=Math.min(10,SI()+2),r=RINGS[i];
   sfx('win');fx.push({k:'ring',x:m.x,y:m.y,t:0,d:1.6,c:r.c});
-  if(S[k]>=cap){const g=STAGES[S.stage].gold*30;S.gold+=g;toast(S[k]>=10?`💍 이미 최고인 ${r.n} 대신 골드 ${g}`:`💍 ${r.n}: 더 높은 사냥터에서 강해집니다. 대신 골드 ${g}`);return}
+  if(S[k]>=cap){const g=Math.round(ST().gold*30);S.gold+=g;toast(S[k]>=10?`💍 이미 최고인 ${r.n} 대신 골드 ${g}`:`💍 ${r.n}: 더 높은 사냥터에서 강해집니다. 대신 골드 ${g}`);return}
   S[k]++;if(!S.ring)S.ring=i;
   toast(S[k]===1?`💍 ${r.n}를 얻었습니다! ${ringD(i,1)}`:`💍 ${r.n} ★${S[k]}! ${ringD(i,S[k])}`);save();
 }
@@ -670,7 +724,7 @@ function renderRing(){
 }
 function kill(m){
   if(m.king)return kingWin(m);
-  const st=STAGES[S.stage],k=m.boss?8:kingOn?1:hrw(S.stage),xp=Math.max(1,Math.round(st.exp*k*reMul()));
+  const st=ST(),k=m.boss?8:kingOn?1:hrw(SI())*(tower?2.8:1),xp=Math.max(1,Math.round(st.exp*k*reMul()));
   mobs.splice(mobs.indexOf(m),1);
   const gd=Math.max(1,Math.round(st.gold*k*(1+ringV(5))));if(ringV(3))S.hp=Math.min(maxHp(),S.hp+maxHp()*ringV(3));
   S.gold+=gd;S.kills++;S.mp=Math.min(maxMp(),S.mp+2);stageKills++;
@@ -678,9 +732,9 @@ function kill(m){
   if(m.boss||Math.random()<.055){if(S.potion<9){S.potion++;fl(m.x,m.y-30,'🧪 물약','#9ff')}}
   log(`${m.boss?'대장 ':''}${st.mn} 처치 · 경험치 +${xp} · 골드 +${gd}`,m.boss?'#ffd86b':'');gainExp(xp);
   if(m.boss)toast('대장 몬스터를 물리쳤습니다!');
-  else if(!kingOn)timers.push({t:1.4,f:()=>spawnMob(false)});
+  else if(!kingOn&&!tower)timers.push({t:1.4,f:()=>spawnMob(false)});
   if(m.boss)ringDrop(m);
-  questAdd(1,S.stage,1);if(m.boss)questAdd(2,S.stage,1);
+  questAdd(1,SI(),1);if(m.boss)questAdd(2,SI(),1);if(tower){if(!mobs.length&&!twDone)towerClear();else hud();return}
   if(!kingOn&&stageKills%20===0&&!mobs.some(x=>x.boss)){timers.push({t:1,f:()=>{spawnMob(true);sfx('boss');toast('⚠️ 대장 몬스터 등장!')}})}
 }
 // 플레이어가 맞는다. 쓰러지면 true
@@ -802,20 +856,23 @@ function update(dt){
   let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
   const sp=175;
   if(dx||dy){const l=Math.hypot(dx,dy);P.x+=dx/l*sp*dt;P.y+=dy/l*sp*dt;P.tx=P.ty=null;if(dx)P.face=dx>0?1:-1}
-  else if(P.tx!==null){const ex=P.tx-P.x,ey=P.ty-P.y,l=Math.hypot(ex,ey);
-    if(l<4){P.tx=P.ty=null}else{P.x+=ex/l*Math.min(l,sp*dt);P.y+=ey/l*Math.min(l,sp*dt);if(Math.abs(ex)>3)P.face=ex>0?1:-1}}
+  else if(P.tx!==null){const wp=tower?nextWay(P,P.tx,P.ty):[P.tx,P.ty],ex=wp[0]-P.x,ey=wp[1]-P.y,l=Math.hypot(ex,ey);
+    if(l<4||(tower&&Math.hypot(P.tx-P.x,P.ty-P.y)<34&&inWall(P.tx,P.ty+10,12))){P.tx=P.ty=null}else{P.x+=ex/l*Math.min(l,sp*dt);P.y+=ey/l*Math.min(l,sp*dt);if(Math.abs(ex)>3)P.face=ex>0?1:-1}}
   if(isBig()){pushOut(P,dx||dy?P.x+dx*99:P.tx??P.x,dx||dy?P.y+dy*99:P.ty??P.y,dt)}
   P.x=Math.min(W-14,Math.max(14,P.x));P.y=Math.min(H-18,Math.max(24,P.y));camera();if(drag&&isBig()){P.tx=P.hx+CX;P.ty=P.hy+CY}
   P.cd-=dt;P.swing=Math.max(0,P.swing-dt);P.spin=Math.max(0,(P.spin||0)-dt);P.scd=Math.max(0,(P.scd||0)-dt);P.inv=Math.max(0,(P.inv||0)-dt);
   for(let i=fx.length-1;i>=0;i--){fx[i].t+=dt;if(fx[i].t>=fx[i].d)fx.splice(i,1)}P.hurt=Math.max(0,P.hurt-dt);P.last+=dt;
   if((P.last>4||mode==='town')&&S.hp<maxHp())S.hp=Math.min(maxHp(),S.hp+maxHp()*(mode==='town'?.25:.05)*dt);
   for(const p of portals){
+    if(p.hold>0){p.hold-=dt;continue}
     const q=pp(p),inn=!(P.inv>0)&&Math.hypot(q.x-P.x,q.y-P.y)<32;
     if(inn&&!p.in){p.in=true;sfx('door');P.tx=P.ty=null;drag=false;for(const k in keys)keys[k]=false;
       if(p.to==='forge'){openForge();return}
       if(p.to==='shop'){openShop();return}
       if(p.to==='job'){openJob();return}
       if(p.to==='altar'){openAltar();return}
+      if(p.to==='tower'){openWin('tower');return}
+      if(p.to==='up'){if(tower<TW_MAX)towerGo(tower+1);else{setMode('town',mode);save()}return}
       if(p.to==='king'){openKing();return}
       if(p.to==='box'){openWin('box');return}
       setMode(p.to,mode);save();return}
@@ -841,14 +898,14 @@ function update(dt){
       if(d<r){const u=d>.1?ex/d:1,v=d>.1?ey/d:0,f=Math.min(r-d,170*dt)/2,ka=a.boss?0:b.boss?2:1,kb=2-ka;a.x-=u*f*ka;a.y-=v*f*ka;b.x+=u*f*kb;b.y+=v*f*kb}}
     if(isBig())for(const m of mobs)pushOut(m,m.aggro?P.x:m.tx,m.aggro?P.y:m.ty,dt);
     for(const m of mobs){m.x=Math.min(W-16,Math.max(16,m.x));m.y=Math.min(H-18,Math.max(30,m.y))}
-    const st=STAGES[S.stage],ms=(46+S.stage*7)*(P.pull>0?1.8:1);
+    const st=ST(),ms=(46+SI()*7)*(P.pull>0?1.8:1);
     for(const m of mobs){
       m.cd-=dt;m.hit=Math.max(0,m.hit-dt);if(m.stun>0){m.stun-=dt;continue}m.ice=false;if(m.king){m.aggro=true;if(m.cast>0){m.cast-=dt;continue}}
       const ex=P.x-m.x,ey=P.y-m.y,d=Math.hypot(ex,ey),reach=m.king?64:m.boss?52:38;
-      if(d<(m.boss?240:150))m.aggro=true;else if(d>330&&!(P.pull>0))m.aggro=false;
+      const see=!tower||clearLine(m.x,m.y+10,P.x,P.y+10);if(d<(m.boss?240:150)&&see)m.aggro=true;else if(d>330&&!(P.pull>0))m.aggro=false;
       if(m.aggro){
-        if(d>reach-6){m.x+=ex/d*ms*dt;m.y+=ey/d*ms*dt}
-        if(d<reach&&m.cd<=0){m.cd=m.king?1.3:1;P.last=0;
+        if(d>reach-6||!see){const q=tower?nextWay(m,P.x,P.y):null,ax=q?q[0]-m.x:ex,ay=q?q[1]-m.y:ey,al=Math.hypot(ax,ay)||1;m.x+=ax/al*ms*dt;m.y+=ay/al*ms*dt}
+        if(d<reach&&see&&m.cd<=0){m.cd=m.king?1.3:1;P.last=0;
           if(hitPlayer(m.atk))return}
       }else{
         m.wt-=dt;if(m.wt<=0){m.wt=rnd(1.5,4);m.tx=Math.min(W-30,Math.max(30,m.x+rnd(-90,90)));m.ty=Math.min(H-30,Math.max(34,m.y+rnd(-90,90)))}
@@ -994,6 +1051,13 @@ const PROPART={
 function drawProp(o){const c=cached('p'+o.k,150,75,112,PROPART[o.k],-110,4),z=o.z,hid=P.y<o.y&&P.y>o.y-64*z&&Math.abs(P.x-o.x)<30*z;if(hid)cx.globalAlpha=.5;cx.drawImage(c,o.x-75*z,o.y-112*z,150*z,150*z);cx.globalAlpha=1}
 function pine(x,y,k,snow){gE(x,y+2,17*k,5*k,'rgba(0,0,0,.2)',0);cx.fillStyle='#5a3d28';cx.fillRect(x-3*k,y-8*k,6*k,10*k);for(let i=0;i<3;i++){const t=y-(8+i*13)*k,r=(19-i*4)*k;gP([[x-r,t],[x,t-24*k],[x+r,t]],'#3f7a5c',0);if(snow)gP([[x-r*.55,t-11*k],[x,t-24*k],[x+r*.55,t-11*k],[x,t-14*k]],'#fff',0)}}
 function paintBg(){
+  if(tower){
+    const c=TWC[SI()],R=(a,b)=>rnd(a,b);cx.fillStyle=c[1];cx.fillRect(0,0,W,H);
+    for(let y=0;y<H;y+=40)for(let x=(y/40%2)*-24;x<W;x+=48){cx.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,235,200'},${R(.02,.13)})`;cx.fillRect(x+1,y+1,46,38);cx.strokeStyle='rgba(0,0,0,.4)';cx.lineWidth=1.4;cx.strokeRect(x,y,48,40)}
+    for(let i=0;i<70;i++){const x=R(0,W),y=R(0,H);gL([[x,y],[x+R(-14,14),y+R(6,14)],[x+R(-20,20),y+R(18,30)]],'rgba(0,0,0,.35)',1.4)}
+    for(let i=0;i<34;i++)gE(R(0,W),R(0,H),R(14,40),R(7,18),i%3?'rgba(0,0,0,.18)':'rgba(90,120,60,.16)',0);
+    for(let i=0;i<26;i++){const x=R(30,W-30),y=R(40,H-30);gE(x,y,4,3.4,'#cfc6ae',0);gE(x-1.4,y-.4,.9,1,'#2a2018',0);gE(x+1.4,y-.4,.9,1,'#2a2018',0);gL([[x+6,y+3],[x+15,y+1]],'#cfc6ae',2)}
+    return}
   const st=STAGES[S.stage],R=(a,b)=>rnd(a,b),town=mode==='town',mine=mode==='mine',base=town?'#93c47a':mine?'#3b3540':st.bg,dk=town?'#84b56b':mine?'#2f2a34':st.dc;
   cx.fillStyle=base;cx.fillRect(0,0,W,H);
   for(const d of decor)gE(d.x*W,d.y*H,d.r*2.6,d.r*1.5,dk,0);
@@ -1055,15 +1119,27 @@ function ageBg(town){
   if(isBig()){cx.restore();return}
   const g=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.58);g.addColorStop(0,'rgba(10,6,2,0)');g.addColorStop(1,`rgba(10,6,2,${town?.35:.55})`);cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.restore();
 }
+// 벽: 윗면은 밝게, 앞면은 벽돌. 앞면 그림은 한 번만 만든다
+const TWC=[['#6f6a5c','#4b463b'],['#5f6a55','#3d4637'],['#6b6478','#443f50'],['#8c9aa8','#5b6875'],['#626b4c','#3f4630'],['#9a8357','#6a5838'],['#66707a','#40484f'],['#948a70','#635b48'],['#7a4a3c','#4a2a22'],['#5b4568','#382840']];
+let wallPat=null,wallK=-1;
+function drawWall(q){
+  if(q.x>CX+VW||q.x+q.w<CX||q.y-24>CY+VH||q.y+q.h<CY)return;const c=TWC[SI()];
+  if(wallK!==SI()){wallK=SI();const n=document.createElement('canvas');n.width=64;n.height=32;const g=n.getContext('2d');g.fillStyle=c[1];g.fillRect(0,0,64,32);for(let y=0;y<4;y++)for(let x=-1;x<3;x++){const v=Math.random()*.22;g.fillStyle=`rgba(255,235,200,${v})`;g.fillRect(x*32+(y%2)*16+1,y*8+1,30,6);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x*32+(y%2)*16+1,y*8+6,30,1)}wallPat=cx.createPattern(n,'repeat')}
+  const up=24;cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(q.x+4,q.y+q.h-2,q.w,9);
+  cx.fillStyle=wallPat;cx.fillRect(q.x,q.y+q.h-up,q.w,up);cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(q.x,q.y+q.h-7,q.w,7);
+  cx.fillStyle=c[0];cx.fillRect(q.x,q.y-up,q.w,q.h);cx.fillStyle='rgba(255,240,205,.16)';cx.fillRect(q.x,q.y-up,q.w,3);cx.fillRect(q.x,q.y-up,3,q.h);cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(q.x,q.y+q.h-up-2,q.w,2);
+}
 function miniMap(){
-  const w=96,h=w*H/W,x=VW-w-9,y=9,k=w/W;cx.save();cx.globalAlpha=.85;cx.fillStyle='#1d160d';cx.fillRect(x-2,y-2,w+4,h+4);cx.fillStyle=STAGES[S.stage].dc;cx.globalAlpha=.55;cx.fillRect(x,y,w,h);cx.globalAlpha=1;
+  const w=96,h=w*H/W,x=VW-w-9,y=9,k=w/W;cx.save();cx.globalAlpha=.85;cx.fillStyle='#1d160d';cx.fillRect(x-2,y-2,w+4,h+4);cx.fillStyle=tower?'#2b2620':STAGES[S.stage].dc;cx.globalAlpha=.55;cx.fillRect(x,y,w,h);cx.globalAlpha=1;
+  if(tower){cx.fillStyle='#a8966e';for(const q of walls)cx.fillRect(x+q.x*k,y+q.y*k,Math.max(1.4,q.w*k),Math.max(1.4,q.h*k))}
   for(const q of ponds)gE(x+q.x*k,y+q.y*k,q.rx*k,q.ry*k,S.stage===8?'#ff7a2b':'#2c6470',0);
   for(const m of mobs){cx.fillStyle=m.boss?'#ffd23f':'#e2453a';const z=m.boss?4:2;cx.fillRect(x+m.x*k-z/2,y+m.y*k-z/2,z,z)}
   for(const p of portals){const q=pp(p);gE(x+q.x*k,y+q.y*k,2.6,2.6,p.to==='town'?'#6ec3ff':'#ff6ec0',0)}
   cx.strokeStyle='rgba(255,255,255,.6)';cx.lineWidth=1;cx.strokeRect(x+CX*k,y+CY*k,VW*k,VH*k);gE(x+P.x*k,y+P.y*k,2.4,2.4,'#fff',0);cx.strokeStyle='#c79a4a';cx.lineWidth=1.5;cx.strokeRect(x-1,y-1,w+2,h+2);cx.restore();
 }
 function frameArt(){
-  if(isBig()){const g=cx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.45,VW/2,VH/2,Math.hypot(VW,VH)*.56);g.addColorStop(0,'rgba(8,5,2,0)');g.addColorStop(1,'rgba(8,5,2,.5)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH)}
+  if(tower){const x=P.x-CX,y=P.y-CY,g=cx.createRadialGradient(x,y,120,x,y,430);g.addColorStop(0,'rgba(6,4,8,0)');g.addColorStop(.5,'rgba(6,4,8,.45)');g.addColorStop(1,'rgba(6,4,8,.8)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH)}
+  else if(isBig()){const g=cx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.45,VW/2,VH/2,Math.hypot(VW,VH)*.56);g.addColorStop(0,'rgba(8,5,2,0)');g.addColorStop(1,'rgba(8,5,2,.5)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH)}
   cx.strokeStyle='#5a3d17';cx.lineWidth=6;cx.strokeRect(0,0,VW,VH);cx.strokeStyle='#c79a4a';cx.lineWidth=2;cx.strokeRect(2,2,VW-4,VH-4);
   for(const [x,y,a,b] of[[0,0,1,1],[VW,0,-1,1],[0,VH,1,-1],[VW,VH,-1,-1]]){gP([[x,y],[x+22*a,y],[x+14*a,y+6*b],[x+6*a,y+14*b],[x,y+22*b]],'#a87a34');gE(x+6*a,y+6*b,2.4,2.4,'#ffe2a0',0)}
 }
@@ -1163,6 +1239,14 @@ function drawPortals(){
       cx.globalAlpha=ok?.55+Math.sin(t*4)*.25:.25;gP([[-9,0],[9,0],[15,-46],[-15,-46]],c,0);cx.globalAlpha=1;
       const y=-22+Math.sin(t*2)*3,a=[];for(let i=0;i<10;i++){const r=i%2?4.5:10.5,g=i*.6283-1.5708;a.push([Math.cos(g)*r,y+Math.sin(g)*r])}gP(a,ok?c:'#9a94a8');
       label(p.l,0,-52);
+    }else if(p.to==='tower'){
+      gE(2,5,26,7,'rgba(0,0,0,.3)',0);gP([[-19,6],[-15,-40],[15,-40],[19,6]],'#6d675f',0);gP([[3,6],[2,-40],[15,-40],[19,6]],'rgba(0,0,0,.22)',0);
+      for(let i=0;i<5;i++)gL([[-18+i*.8,-2-i*9],[18-i*.8,-2-i*9]],'rgba(0,0,0,.3)',1.2);
+      gP([[-19,-40],[-19,-52],[-12,-52],[-12,-46],[-4,-46],[-4,-52],[4,-52],[4,-46],[12,-46],[12,-52],[19,-52],[19,-40]],'#857e73',0);
+      gE(0,-27,3.4,5,`rgba(255,${170+Math.sin(t*5)*40|0},80,.95)`,0);cx.fillStyle='#17110c';rr(-8,-15,16,21,[8,8,0,0]);cx.fill();label(p.l,0,-64);
+    }else if(p.to==='up'){
+      const g=cx.createLinearGradient(0,-70,0,6);g.addColorStop(0,'rgba(255,230,150,0)');g.addColorStop(1,'rgba(255,230,150,.55)');cx.fillStyle=g;cx.fillRect(-26,-70,52,76);
+      for(let i=0;i<5;i++){gP([[-24+i*3,8-i*8],[24-i*3,8-i*8],[24-i*3,1-i*8],[-24+i*3,1-i*8]],i%2?'#a59a80':'#beb294',0);gL([[-24+i*3,1-i*8],[24-i*3,1-i*8]],'#efe4c4',1.4)}label(p.l,0,-50);
     }else if(p.to==='mine'){
       cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(0,2,54,9,0,0,7);cx.fill();
       cx.fillStyle='#77717f';cx.beginPath();cx.moveTo(-52,2);cx.lineTo(-40,-34);cx.lineTo(-12,-54);cx.lineTo(22,-50);cx.lineTo(46,-26);cx.lineTo(52,2);cx.closePath();cx.fill();
@@ -1181,7 +1265,7 @@ function drawPortals(){
   }
 }
 function draw(){
-  const st=STAGES[S.stage];
+  const st=ST();
   camera();cx.save();cx.translate(-CX,-CY);
   drawBg();cx.textAlign='center';cx.textBaseline='middle';
   drawPortals();
@@ -1203,8 +1287,9 @@ function draw(){
   if(kingOn)drawZones();
   if(P.plague>0){const t=performance.now()/900;cx.globalAlpha=Math.min(1,P.plague);for(let i=0;i<34;i++){const a=i*2.4+t*.25,d=195*Math.sqrt((i+.5)/34);gE(P.px+Math.cos(a)*d,P.py+Math.sin(a)*d*.85+Math.sin(t+i)*4,34+i%4*6,20+i%3*4,i%2?'rgba(110,170,60,.17)':'rgba(120,80,150,.15)',0)}cx.globalAlpha=1}
   // 캐릭터와 몬스터를 아래쪽이 앞에 오도록
-  const list=mode==='hunt'?mobs.slice():mode==='town'?npcs.slice():[];list.push(P);if(isBig())list.push(...props);list.sort((a,b)=>a.y-b.y);
+  const list=mode==='hunt'?mobs.slice():mode==='town'?npcs.slice():[];list.push(P);if(isBig())list.push(...props);if(tower)for(const q of walls)list.push({wq:q,y:q.y+8});list.sort((a,b)=>a.y-b.y);
   for(const o of list){
+    if(o.wq){drawWall(o.wq);continue}
     if(o.x<CX-90||o.x>CX+VW+90||o.y<CY-60||o.y>CY+VH+130)continue;
     if(o.prop){drawProp(o);continue}
     if(o===P){
@@ -1216,7 +1301,7 @@ function draw(){
     if(o.king){drawKing(o);continue}
     const s=o.boss?54:32;
     cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(o.x,o.y+s*.45,s*.42,s*.14,0,0,7);cx.fill();
-    drawMob(o,S.stage);if(o.ice&&o.stun>0){cx.globalAlpha=.5;gE(o.x,o.y-s*.1,s*.55,s*.6,'#a9e4ff',0);cx.globalAlpha=1}
+    drawMob(o,SI());if(o.ice&&o.stun>0){cx.globalAlpha=.5;gE(o.x,o.y-s*.1,s*.55,s*.6,'#a9e4ff',0);cx.globalAlpha=1}
     if(o.boss){cx.font='bold 12px sans-serif';cx.fillStyle='#ffd86b';cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText('대장',o.x,o.y-82);cx.fillText('대장',o.x,o.y-82)}
     if(o.stun>0){cx.font='18px serif';cx.fillStyle='#000';cx.fillText('💫',o.x+Math.sin(performance.now()/120)*6,o.y-(o.boss?92:44))}
     if(o.hp<o.max)bar(o.x,o.y-(o.boss?70:36),o.boss?60:34,o.hp/o.max,'#ff5b5b');
@@ -1236,7 +1321,7 @@ function draw(){
     cx.globalAlpha=Math.max(0,1-f.t/.9);cx.font=`bold ${f.big?20:14}px sans-serif`;
     cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.8)';cx.strokeText(f.txt,f.x,f.y-f.t*38);cx.fillStyle=f.c;cx.fillText(f.txt,f.x,f.y-f.t*38);
   }
-  cx.globalAlpha=1;cx.restore();cx.textAlign='center';cx.textBaseline='middle';if(kingOn)drawKingBar();else drawQuests();if(isBig())miniMap();frameArt();
+  cx.globalAlpha=1;cx.restore();cx.textAlign='center';cx.textBaseline='middle';frameArt();if(kingOn)drawKingBar();else drawQuests();if(isBig())miniMap();
 }
 
 /* ---------- 상단 정보 ---------- */
@@ -1254,6 +1339,7 @@ function hud(){
   $('bPot').textContent=`🧪 ${S.potion}`;
   if(mode==='town'){$('zname').textContent=`🏠 마을 · ⛏️ 광부 Lv.${S.mlv}`;$('bag').textContent='주민을 누르면 의뢰를 받습니다. 건물과 입구는 걸어가면 들어갑니다.'}
   else if(kingOn){$('zname').textContent='👑 마왕의 방';$('bag').textContent='빨간 자리를 피하세요! 아래쪽 문으로 나가면 도망칠 수 있습니다.'}
+  else if(tower){const st=ST();$('zname').textContent=`🗼 시련의 탑 ${tower}층 · ${st.mn}`;$('bag').textContent=twDone?'계단이 열렸습니다! 작은 지도의 분홍 점으로 가세요.':`남은 몬스터 ${mobs.length}마리 · 모두 물리치면 계단이 열립니다 · 권장 레벨 ${st.req}`}
   else if(mode==='hunt'){const st=STAGES[S.stage];$('zname').textContent=`${st.n} · ${st.e} ${st.mn}`;
     $('bag').textContent=S.stage<STAGES.length-1?`다음 사냥터 「${STAGES[S.stage+1].n}」: 레벨 ${STAGES[S.stage+1].req}부터`:`위쪽 👑 문에서 마왕에게 도전할 수 있습니다 (레벨 ${KING.lv}부터)`;
     const nr=RANKS[rank()+1];if(nr)$('bag').textContent+=` · 다음 승급 「${nr.n}」: 레벨 ${nr.l}`;}
@@ -1261,7 +1347,7 @@ function hud(){
     $('bag').innerHTML=`⛏️ 곡괭이 ${S.pick}단계 &nbsp; `+ORES.map((o,i)=>Math.abs(i-S.floor)<=1?`${dot(i)}${o.n} ${S.ore[i]}`:'').filter(Boolean).join(' &nbsp; ');}
 }
 function zoneMove(d){
-  if(mode==='town'||kingOn)return;
+  if(mode==='town'||kingOn||tower)return;
   if(mode==='hunt'){const n=S.stage+d;if(n<0||n>=STAGES.length)return;
     if(S.lvl<STAGES[n].req)return toast(`「${STAGES[n].n}」: 레벨 ${STAGES[n].req}부터 갈 수 있습니다`);
     S.stage=n}
@@ -1294,8 +1380,17 @@ const icoIng=t=>`<svg viewBox="0 0 32 32"><path d="M3 25 7 14H25L29 25Z" fill="$
 const icoRing=i=>`<svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8.5" fill="none" stroke="#2a2030" stroke-width="6"/><circle cx="16" cy="19" r="8.5" fill="none" stroke="#ffd23f" stroke-width="3.6"/><circle cx="16" cy="8" r="4.6" fill="${RINGS[i].c}" stroke="#2a2030" stroke-width="1.5"/></svg>`;
 const num=n=>n>=1e8?Math.floor(n/1e7)/10+'억':n>=1e5?Math.floor(n/1e3)/10+'만':n.toLocaleString();
 let winOn='',sel='';
-function openWin(k){if(mg||endOn)return;$('forge').className=k==='box'?'':'side';winOn=k;sel='';forgeOpen=true;P.tx=P.ty=null;drag=false;for(const x in keys)keys[x]=false;$('forge').hidden=false;$('forge').scrollTop=0;renderWin()}
-const renderWin=()=>winOn==='bag'?renderBag():winOn==='me'?renderMe():renderBox();
+function openWin(k){if(mg||endOn)return;$('forge').className=k==='box'||k==='tower'?'':'side';if(k==='tower')twSel=0;winOn=k;sel='';forgeOpen=true;P.tx=P.ty=null;drag=false;for(const x in keys)keys[x]=false;$('forge').hidden=false;$('forge').scrollTop=0;renderWin()}
+const renderWin=()=>winOn==='bag'?renderBag():winOn==='me'?renderMe():winOn==='tower'?renderTower():renderBox();
+let twSel=0;
+function renderTower(){
+  const mx=Math.min(TW_MAX,S.tw+1);if(!twSel||twSel>mx)twSel=mx;const st=twSt(twSel),hard=S.lvl<st.req,first=twSel>S.tw,t=Math.min(9,Math.floor((twSel-1)/3));
+  $('fp').innerHTML=`<h2>🗼 시련의 탑 <button data-act="close">나가기</button></h2>
+  <div class="card"><b>${S.tw?`최고 기록 ${S.tw}층`:'아직 오르지 않았습니다'}</b> <span style="float:right;color:#ffd86b;font-size:13px">모두 ${TW_MAX}층</span><p>들어갈 때마다 길이 바뀌는 미로입니다. 한 층의 몬스터를 모두 물리치면 위층 계단이 열립니다. 5층마다 대장이 지키고 있고, 보통 사냥터보다 강한 대신 경험치와 골드를 더 줍니다.</p></div>
+  <div class="card"><b>${twSel}층${twSel%5===0?' · 👑 대장 층':''}</b><p>${st.e} ${st.mn} · <span style="color:${hard?'#ff8d8d':'#8be28b'}">권장 레벨 ${st.req}</span> (지금 ${S.lvl})</p><p>${first?`🎁 첫 정복 보상: 골드 ${Math.round(st.gold*(twSel%5?20:50)).toLocaleString()} · ${ORES[t].n} 주괴 ${twSel%5?2:5}개 · 물약 1개`:'✅ 첫 정복 보상을 이미 받은 층입니다'}</p>
+  <div class="btns"><button data-act="twgo" class="on">${twSel}층 도전</button></div></div>
+  <div class="card"><b>층 고르기</b><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px">${Array.from({length:TW_MAX},(_,i)=>i+1).map(f=>`<button data-act="twsel" data-v="${f}" style="min-height:42px;padding:4px" ${f>mx?'disabled':f===twSel?'class="on"':''}>${f}${f%5===0?'👑':''}</button>`).join('')}</div></div>`;
+}
 function slot(id,ico,n,name){return `<button class="slot ${sel===id?'sel':''}" data-act="item" data-v="${id}" aria-label="${name}">${ico}${n===''?'':`<i>${n}</i>`}</button>`}
 // 고른 칸의 설명
 function itemInfo(id){
@@ -1330,7 +1425,7 @@ function renderMe(){
   <div class="btns"><button data-act="stauto" ${stLeft()?'class="on"':'disabled'}>직업에 맞게 자동으로</button><button data-act="streset" ${S.st1+S.st2+S.st3+S.st4===0||S.gold<stCost()?'disabled':''}>다시 나누기 · ${stCost().toLocaleString()}골드</button></div></div>
   <div class="card"><b>지금 능력</b><div class="stats">${row('체력',`${Math.ceil(S.hp)} / ${maxHp()}`)}${row('마나',`${Math.floor(S.mp)} / ${maxMp()}`)}${row('공격력',atk().toLocaleString())}${row('치명타 확률',pc(critV()))}${row('치명타 피해',j.cm+'배')}${row('공격 속도',`1초에 ${(1/j.cd).toFixed(1)}번`)}${row('받는 피해',(cut>=0?'-':'+')+pc(Math.abs(cut)))}${row('막을 확률',pc(shdBlock(S.shd)))}${row('피할 확률',pc(dodgeV()))}</div>${j.sk?`<p>${j.sk.e} 필살기 <b style="font-size:13px;color:#ffd86b">${j.sk.n}</b> · ${+(j.sk.cd*(1-ringV(4))).toFixed(1)}초마다</p>`:''}${S.job&&(known(0)||known(1))?`<p>✨ 마법: ${[0,1].filter(known).map(k=>MAGIC[S.job][k].e+' '+MAGIC[S.job][k].n).join(' · ')}</p>`:''}</div>
   <div class="card"><b>장비</b><div class="stats one">${row('무기',`${wName(S.wpn)} +${S.wpn}`)}${row('갑옷',gName('arm',S.arm))}${row('방패',gName('shd',S.shd))}${row('곡괭이',S.pick+'단계')}${row('반지',S.ring?`${RINGS[S.ring].n} ★${S['rg'+S.ring]}`:'없음')}</div></div>
-  <div class="card"><b>기록</b><div class="stats one">${row('광부 레벨',`Lv.${S.mlv}${S.mlv>=MAXLV?'':` (${pc(S.mxp/mNeed())})`}`)}${row('물리친 몬스터',S.kills.toLocaleString()+'마리')}${row('들어준 의뢰',S.qc0+S.qc1+S.qc2+'번')}${row('마왕 격파',S.kwin+'번')}${row('환생',S.re?`${S.re}번 (능력 +${S.re*10}%)`:'없음')}${row('가진 골드',(S.gold+S.bgold).toLocaleString()+(S.bgold?` (보관 ${S.bgold.toLocaleString()})`:''))}</div></div>`;
+  <div class="card"><b>기록</b><div class="stats one">${row('광부 레벨',`Lv.${S.mlv}${S.mlv>=MAXLV?'':` (${pc(S.mxp/mNeed())})`}`)}${row('물리친 몬스터',S.kills.toLocaleString()+'마리')}${row('들어준 의뢰',S.qc0+S.qc1+S.qc2+'번')}${row('마왕 격파',S.kwin+'번')}${row('시련의 탑',S.tw?`${S.tw}층`:'없음')}${row('환생',S.re?`${S.re}번 (능력 +${S.re*10}%)`:'없음')}${row('가진 골드',(S.gold+S.bgold).toLocaleString()+(S.bgold?` (보관 ${S.bgold.toLocaleString()})`:''))}</div></div>`;
   const c=$('face'),d=window.devicePixelRatio||1,main=cx,q=[P.x,P.y,P.face,P.hurt,P.swing,mode];c.width=c.height=Math.round(112*d);cx=c.getContext('2d');cx.setTransform(d*1.62,0,0,d*1.62,0,0);
   try{P.x=34;P.y=54;P.lx=P.x;P.ly=P.y;P.face=1;P.hurt=P.swing=0;mode='town';drawPlayer()}finally{cx=main;[P.x,P.y,P.face,P.hurt,P.swing,mode]=q;P.lx=P.x;P.ly=P.y}
 }
@@ -1409,7 +1504,7 @@ function checkCode(){
 }
 function applyCode(){if(!pending)return;Object.assign(S,pending);pending=null;fixState();setMode('town');closeForge();toast(`이어서 시작합니다! 캐릭터 Lv.${S.lvl}`)}
 function fixState(){
-  S.re=Math.min(RE_LV.length,Math.max(0,S.re|0));
+  S.re=Math.min(RE_LV.length,Math.max(0,S.re|0));S.tw=Math.min(TW_MAX,Math.max(0,S.tw|0));
   for(let i=1;i<=6;i++)S['rg'+i]=Math.min(10,S['rg'+i]);if(!RINGS[S.ring]||!S['rg'+S.ring])S.ring=0;
   if(!JOBS[S.job])S.job=0;
   for(let i=0;i<3;i++)if(S['qs'+i]!==1||S['qn'+i]<1||S['qt'+i]>=(i?STAGES.length:ORES.length)){S['qs'+i]=0;S['qp'+i]=0}
@@ -1531,6 +1626,8 @@ $('forge').addEventListener('click',e=>{
   else if(a==='job')pickJob(+b.dataset.v);
   else if(a==='stat'||a==='stauto'){const h=S.hp/maxHp();if(a==='stat')addStat(+b.dataset.v,+b.dataset.n);else autoStat();S.hp=h*maxHp();sfx('coin');save();hud();renderMe()}
   else if(a==='streset'){if(S.gold<stCost())return;const h=S.hp/maxHp();S.gold-=stCost();for(let i=1;i<=4;i++)S['st'+i]=0;S.hp=h*maxHp();S.mp=Math.min(S.mp,maxMp());save();hud();renderMe()}
+  else if(a==='twsel'){twSel=+b.dataset.v;renderTower()}
+  else if(a==='twgo'){const f=twSel;closeForge();towerGo(f)}
   else if(a==='learn')learn(+b.dataset.v);
   else if(a==='ring'){const i=+b.dataset.v;S.ring=S.ring===i?0:i;sfx('coin');save();hud();renderRing()}
   else if(a==='king'){if(S.lvl>=KING.lv){$('forge').hidden=true;forgeOpen=false;setMode('hunt',null,true);sfx('boss');toast('👑 마왕이 나타났습니다! 빨간 자리를 피하세요')}}

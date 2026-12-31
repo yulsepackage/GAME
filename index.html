@@ -78,14 +78,21 @@ button:disabled{opacity:.4;cursor:default}
 .slot em{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:25px}
 .slot i{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:12px;font-weight:800;text-shadow:0 1px 2px #000,0 0 3px #000}
 .eq span{display:block;text-align:center;font-size:12px;color:#d8ccb4;margin-top:3px}
-.doll{display:flex;justify-content:center;gap:6px;margin:10px -4px 4px;padding:8px 6px;border:2px solid #6b5636;border-radius:4px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 44px),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 62px),linear-gradient(#6a5c47,#40362a)}
+.doll .slot{background:#050403;border:3px solid;border-color:#3a2e14 #a58a4c #b99c58 #4c3d1c;box-shadow:0 0 0 1px #120e07}.doll .slot.sel{border-color:#ffd86b;background:#463318}
+.doll{display:flex;justify-content:center;gap:6px;margin:10px -4px 4px;padding:8px 6px;border:2px solid #6b5636;border-radius:4px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 44px),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 62px),radial-gradient(circle at 50% 35%,rgba(205,170,85,.2),transparent 60%),linear-gradient(#4b4124,#231d0f)}
 .doll>div{flex:none;width:52px;display:flex;flex-direction:column;justify-content:space-between}.man{flex:1;min-width:0;max-width:210px;height:auto;display:block}.man.fit{filter:drop-shadow(0 0 7px #8be28b)}
+.brz{padding:9px;border:3px solid;border-color:#a58a4c #4c3d1c #3a2e14 #8d7540;border-radius:5px;background:radial-gradient(circle at 20% 12%,rgba(190,160,80,.16),transparent 38%),radial-gradient(circle at 84% 70%,rgba(190,160,80,.13),transparent 42%),repeating-linear-gradient(47deg,rgba(255,225,150,.035) 0 2px,transparent 2px 7px),linear-gradient(#37301b,#1c180d);box-shadow:inset 0 0 0 2px #15110a,inset 0 0 22px #000}
+.pls{display:grid;gap:4px}.pl{display:flex;align-items:center;gap:7px}.pl>span{flex:none;width:58px;height:28px;line-height:25px;text-align:center;font:700 14px/25px "Nanum Myeongjo","Batang",serif;color:#efd48a;text-shadow:0 1px 0 #000,0 0 4px #000;border:1px solid;border-color:#a58a4c #4c3d1c #3a2e14 #8d7540;border-radius:3px;background:linear-gradient(#5a4b25,#2d2612)}
+.pl>div{position:relative;flex:1;min-width:0;height:28px;overflow:hidden;background:#090806;border:2px solid;border-color:#3a2e14 #8d7540 #a58a4c #4c3d1c;border-radius:3px}.pl i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#5d8f9c,#28505c)}.pl b{position:relative;display:block;padding:0 9px;font-size:14px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5ecd2}
+.mtb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.mtb button{position:relative;height:36px;font:700 15px "Nanum Myeongjo","Batang",serif;color:#efd48a;background-color:#4a3d1e}.mtb button.on{background-color:#8f6d25;color:#fff}.mtb .pts::after{content:'';position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#ff4d4d;border:1px solid #fff}
+.ftb{margin-top:8px;padding-top:8px;border-top:2px solid #8d7540}.loc{display:flex;justify-content:space-between;align-items:center;padding:0 10px;height:30px;background:#090806;border:2px solid;border-color:#3a2e14 #8d7540 #a58a4c #4c3d1c;border-radius:3px;font-size:14px;font-weight:700;color:#efd48a}.loc small{font-size:13px;color:#f5ecd2}.ftb .mtb{margin:6px 0 0}
+.brz .card{background:rgba(12,10,6,.55);padding:9px;margin-bottom:6px}.cls{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px}.cls span{flex:1;font-size:12px;color:#cbbd9e}.dcd .doll{margin:0}.dcd .tray{margin-top:6px;padding:5px 8px}.dcd .slots{margin-top:4px}.cls button{width:92px;height:36px;font:700 15px "Nanum Myeongjo","Batang",serif;color:#efd48a;background-color:#4a3d1e}
 .gp{cursor:grab}.gp.sel{filter:drop-shadow(0 0 3px #ffd86b) drop-shadow(0 0 3px #ffd86b)}
 .slots.six{grid-template-columns:repeat(6,1fr);gap:5px}.slots.fit{outline:2px solid #8be28b;outline-offset:3px}.dc>span{text-shadow:0 1px 2px #000}
 .dc{text-align:center}.dc>span{display:block;font-size:12px;color:#d8ccb4;margin-top:2px}.dc.fit .slot,.tray.fit{border-color:#8be28b;box-shadow:0 0 10px rgba(139,226,139,.55)}
 .slot.has{border-color:#a8813f}.slot.sel{border-color:#ffd86b}[data-drag]{touch-action:none;cursor:grab}
 .tray{border:2px dashed #5c4a2e;padding:8px;min-height:56px;border-radius:4px}.tray>span{font-size:12px;color:#cbbd9e}
-.dinfo{position:sticky;bottom:0;margin-top:10px;padding:10px 0 8px;border-top:1px solid #8a6428;background:#2a2118;z-index:2}
+.brz.fit{box-shadow:inset 0 0 0 2px #15110a,inset 0 0 22px #000}.dinfo{position:sticky;bottom:0;margin-top:10px;padding:10px 0 8px;border-top:1px solid #8a6428;background:#2a2118;z-index:2}
 .ghost{position:fixed;width:52px;height:52px;margin:-26px 0 0 -26px;z-index:30;pointer-events:none;filter:drop-shadow(0 4px 5px #000)}.ghost svg{width:100%;height:100%}
 .me{display:flex;gap:12px;align-items:center}.me canvas{width:112px;height:112px;flex:none;background:#3b5a3a;border-radius:12px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin-top:8px;font-size:13px}.stats.one{grid-template-columns:1fr}
@@ -133,7 +140,7 @@ button:disabled{opacity:.4;cursor:default}
 #intro h1{font-size:30px;margin:0 0 6px;color:#ffd86b}
 #intro li{text-align:left;margin:9px 0;line-height:1.5;font-size:15px}
 #intro button{width:100%;height:60px;font-size:19px;font-weight:800;margin-top:10px;background:#c9762a;border-bottom-color:#8a4c14}
-@media(min-width:820px){#forge.side{bottom:var(--dk);left:auto;right:max(0px,calc(50vw - 550px));width:400px;border-left:3px solid #c79a4a;background:rgba(16,11,6,.97)}#forge.side.lf{right:auto;left:max(0px,calc(50vw - 550px));border-left:0;border-right:3px solid #c79a4a}}
+@media(min-width:820px){#forge.side{bottom:var(--dk);left:auto;right:max(0px,calc(50vw - 550px));width:400px;border-left:3px solid #c79a4a;background:rgba(16,11,6,.97)}#forge.side.lf{bottom:0;right:auto;left:max(0px,calc(50vw - 550px));border-left:0;border-right:3px solid #c79a4a}}
 #bMe{position:relative}#bMe.pts::after{content:'';position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#ff4d4d;border:1px solid #fff}
 /* 옛날 게임 느낌: 돌과 청동 */
 :root{--br:linear-gradient(#e0bd6c,#8a6428 45%,#5a3d17)}
@@ -179,7 +186,7 @@ button.on,.big,#endGo,#intro button{border-color:#ffcf8a #7a3f10 #6a340c #efae62
     <li><b>움직이기</b> — 화면을 누르거나 방향키. 가까이 가면 자동으로 공격하고 채굴합니다.</li>
     <li><b>🏠 마을</b> — 모험은 마을에서 시작합니다. 건물을 누르면 걸어가서 들어갑니다. 오른쪽 위 작은 지도에서 어디에 무엇이 있는지 볼 수 있습니다. 상점에서는 물약을 사고 광석을 팔 수 있습니다.</li>
     <li><b>🎓 직업</b> — 처음에는 평민으로 시작합니다. 레벨 10이 되면 마을의 전직 교관에게 가서 기사, 마법사, 검객, 주술사 중 하나로 전직합니다. 사냥터에서 오른쪽 아래 둥근 버튼(스페이스바)으로 필살기를 씁니다.</li>
-    <li><b>💪 능력치</b> — 레벨이 오를 때마다 5점, 레벨이 높아지면 10점까지 받습니다. 🧑 캐릭터 정보(A 키)에서 힘·민첩·마력·체력을 올리세요.</li>
+    <li><b>💪 능력치</b> — 레벨이 오를 때마다 5점, 레벨이 높아지면 10점까지 받습니다. 🧑 캐릭터 정보(A 키)의 「능력치」에서 힘·민첩·마력·체력을 올리세요.</li>
     <li><b>✨ 마법</b> — 레벨 10과 30에 직업 훈련소에서 골드로 배웁니다. 파란 둥근 버튼(숫자 1·2)으로 쓰고, 마나는 저절로 차거나 몬스터를 잡으면 찹니다.</li>
     <li><b>📜 의뢰</b> — <b style="color:#ffd86b">!</b> 표시가 있는 주민을 누르면 의뢰를 줍니다. 달성하고 돌아오면 보상을 받습니다.</li>
     <li><b>⚔️ 사냥터</b> — 넓은 땅을 돌아다니며 떼 지어 다니는 몬스터를 몰아서 한꺼번에 잡고, 레벨과 골드를 올리세요. 오른쪽 위 작은 지도에 몬스터가 빨간 점으로 보이고, 🏠 버튼으로 마을에 돌아옵니다.</li>
@@ -187,7 +194,7 @@ button.on,.big,#endGo,#intro button{border-color:#ffcf8a #7a3f10 #6a340c #efae62
     <li><b>💍 반지</b> — 대장 몬스터가 특별한 능력의 반지를 떨어뜨립니다. 두 개까지 낄 수 있습니다.</li>
     <li><b>🧍 장비</b> — 가방(I 키)에 내 캐릭터가 서 있습니다. 투구·갑옷·무기·방패·신발·목걸이·반지를 몸에 끌어다 놓으면 입고, 몸에서 소지품 칸으로 끌면 벗습니다.</li>
     <li><b>💬 채팅창</b> — 화면 아래 가운데에 알림이 쌓이고, 엔터 키나 입력 칸을 눌러 말을 쓸 수 있습니다. 혼자 하는 게임이라 쓴 말은 내 화면에만 보입니다.</li>
-    <li><b>메뉴 버튼</b> — 🧑 캐릭터 정보(A 키), 🎒 가방(I 키), 💾 저장 옮기기, 🔊 소리. 캐릭터 정보 맨 아래에서 다른 캐릭터로 바꿀 수 있습니다(5명까지). 마을 📦 보관함에는 골드와 광석을 안전하게 넣어 둘 수 있습니다.</li>
+    <li><b>메뉴 버튼</b> — 🧑 캐릭터 정보(A 키), 🎒 가방(I 키), 💾 저장 옮기기, 🔊 소리. 캐릭터 정보 맨 아래 「캐릭터 변경」에서 다른 캐릭터로 바꿀 수 있습니다(5명까지). 마을 📦 보관함에는 골드와 광석을 안전하게 넣어 둘 수 있습니다.</li>
     <li><b>⛏️ 광산</b> — 광석 하나를 캐는 데 약 30초가 걸리고, 때릴 때마다 광부 경험치(최고 레벨 99)가 오릅니다. 오른쪽 위 작은 지도에 광석이 색깔 점으로 보입니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 광부 레벨이 깎입니다!</li>
     <li><b>⚜️ 승급</b> — 레벨은 250까지 있습니다. 레벨 120부터 20레벨마다 마을의 승급관에게 가서 1승급부터 7승급까지 할 수 있습니다.</li>
     <li><b>⭐ 환생</b> — 레벨 40부터 마을의 환생 제단에서 레벨 1로 돌아가는 대신 영원히 강해질 수 있습니다. 장비와 광부 레벨은 그대로입니다.</li>
@@ -1759,10 +1766,12 @@ function unwear(id){if(isRing(id)){const i=+id.slice(5);if(S.ring===i)S.ring=0;i
 const itemIco=id=>isRing(id)?icoRing(+id.slice(5)):icoGear(id,S[id]),itemNum=id=>isRing(id)?'★'+S['rg'+id.slice(5)]:'+'+S[id],itemName=id=>isRing(id)?RINGS[+id.slice(5)].n:id==='wpn'?wName(S.wpn):gName(id,S[id]);
 const dragBtn=id=>`<button class="slot has ${sel===id?'sel':''}" data-act="item" data-v="${id}" data-drag="${id}" aria-label="${itemName(id)}">${itemIco(id)}<i>${itemNum(id)}</i></button>`;
 // 장비창의 몸: 정면을 보고 선 사람. 입은 장비가 단계 색으로 그대로 몸에 걸쳐지고, 몸에서 바로 끌어 벗을 수 있다
+// 금빛 조각상처럼 보이도록 색을 청동빛으로 바꾼다. 장비는 k만큼만 바꿔 단계 색이 비친다
+const bronze=(t,k,mk='#')=>t.replace(/#[0-9a-f]{6}/gi,c=>{const n=parseInt(c.slice(1),16),v=[n>>16,n>>8&255,n&255],L=(v[0]*.3+v[1]*.59+v[2]*.11)/255,a=[16,12,5],b=[158,120,56],d=[248,226,158];return mk+v.map((x,i)=>{const z=L<.5?a[i]+(b[i]-a[i])*L*2:b[i]+(d[i]-b[i])*(L-.5)*2;return Math.round(x+(z-x)*k).toString(16).padStart(2,'0')}).join('')});
 function dollSVG(){
   const j=S.job,skin='#d9a77c',O='#1a110a',f=(d,c,x='')=>`<path d="${d}" fill="${c}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round" ${x}/><path d="${d}" fill="url(#dsh)"/>`,l=(d,c,w=1.4,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
   const lim=(p,c,w)=>l(p,O,w+2.6)+l(p,c,w)+l(p,'#fff',w*.28,'opacity=".2" transform="translate('+-w*.2+')"')+l(p,'#000',w*.3,'opacity=".25" transform="translate('+w*.28+')"'),mir=t=>t+`<g transform="translate(200)scale(-1 1)">${t}</g>`;
-  const G=(id,t)=>`<g data-drag="${id}" data-act="item" data-v="${id}" class="gp ${sel===id?'sel':''}">${t}</g>`,on=k=>worn(k),col=k=>dim(wColor(S[k]),.84);
+  const G=(id,t)=>`<g data-drag="${id}" data-act="item" data-v="${id}" class="gp ${sel===id?'sel':''}">${bronze(t,.66,'@')}</g>`,on=k=>worn(k),col=k=>dim(wColor(S[k]),.84);
   const ARM='M69 80 56 120 48 160',LEG='M88 158 86 212 85 264',pr=S.pr?PRO[S.pr].c:'',cloth=['#7d6748','#6f7680','#33508f','#4a3b31','#7a5a38'][j],pant=['#5a4a38','#555b64','#2c3a66','#33313a','#5c4630'][j];
   let h=`<defs><linearGradient id="dsh"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".3" stop-color="#fff" stop-opacity=".3"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".48"/></linearGradient><radialGradient id="dbg" cy=".4"><stop offset="0" stop-color="#5a4c39"/><stop offset="1" stop-color="#120d08"/></radialGradient></defs>
   <path d="M12 300V92Q12 8 100 8 188 8 188 92V300Z" fill="url(#dbg)" stroke="#8a6f45" stroke-width="3"/><path d="M19 300V94Q19 15 100 15 181 15 181 94V300" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="2"/>
@@ -1798,7 +1807,7 @@ function dollSVG(){
   h+=mir(f('M41 158Q48 153 54 159L53 170Q47 175 42 170Z',skin)+l('M43 164H52M43.500 168H51',dim(skin,.7),1));
   for(const [k,x] of[['ring',47],['ring2',153]])if(S[k])h+=G('ring-'+S[k],`<circle cx="${x}" cy="166" r="11" fill="transparent"/>`+l(`M${x-5} 166H${x+5}`,'#ffe08a',3)+`<circle cx="${x}" cy="164" r="3.800" fill="${RINGS[S[k]].c}" stroke="#fff" stroke-width=".8"/>`);
   if(S.pr>=5&&!on('hlm'))h+=f('M83 24 81 6 91 14 100 1 109 14 119 6 117 24Q100 18 83 24Z','#ffd86b');
-  return `<svg class="man" data-slot="body" viewBox="0 -20 200 320" role="img" aria-label="장비를 입은 내 캐릭터">${h}</svg>`;
+  return `<svg class="man" data-slot="body" viewBox="0 -20 200 320" role="img" aria-label="장비를 입은 내 캐릭터">${bronze(h,.93).replace(/@([0-9a-f]{6})/g,'#$1')}</svg>`;
 }
 const looseGear=()=>[...WEAR.filter(k=>(k==='wpn'||S[k]>0)&&!worn(k)),...[1,2,3,4,5,6].filter(i=>S['rg'+i]>0&&!worn('ring-'+i)).map(i=>'ring-'+i)];
 // 몸 양옆에 칸을 세운다. tray가 참이면 벗어 둔 장비도 아래에 보여 준다
@@ -1806,8 +1815,8 @@ function dollCard(tray){
   const cell=k=>{const rg=k==='ring'||k==='ring2',id=rg?(S[k]?'ring-'+S[k]:''):worn(k)?k:'';
     return `<div class="dc" data-slot="${k}">${id?dragBtn(id):`<button class="slot ${sel==='no-'+k?'sel':''}" data-act="item" data-v="no-${k}" aria-label="${SNAME[k]} 빈칸"></button>`}<span>${SNAME[k]}</span></div>`};
   const bag=looseGear(),gearSel=sel&&(isRing(sel)||WEAR.includes(sel)||sel==='pick'||sel.startsWith('no-')),d=gearSel?itemInfo(sel):null;
-  return `<div class="card"><b>장비</b> <span style="float:right;font-size:12px;color:#cbbd9e">몸에 끌어다 입고, 밖으로 끌어 벗기</span><div class="doll"><div>${['hlm','arm','wpn','sho'].map(cell).join('')}</div>${dollSVG()}<div>${['nck','shd','ring','ring2'].map(cell).join('')}</div></div>
-  ${tray?`<div class="tray" data-slot="tray"><span>벗어 둔 장비${bag.length?'':' · 없음 (여기로 끌어 오면 벗습니다)'}</span>${bag.length?`<div class="slots">${bag.map(dragBtn).join('')}</div>`:''}</div>`:''}
+  return `<div class="${tray?'dcd':'card'}">${tray?'':'<b>장비</b> <span style="float:right;font-size:12px;color:#cbbd9e">몸에 끌어다 입고, 밖으로 끌어 벗기</span>'}<div class="doll"><div>${['hlm','arm','wpn','sho'].map(cell).join('')}</div>${dollSVG()}<div>${['nck','shd','ring','ring2'].map(cell).join('')}</div></div>
+  ${tray&&bag.length?`<div class="tray"><span>벗어 둔 장비</span><div class="slots six">${bag.map(dragBtn).join('')}</div></div>`:''}
   ${d?`<div class="dinfo"><b>${d[0]}</b><p>${d[1]}</p>${d[2]?`<div class="btns">${d[2]}</div>`:''}</div>`:''}</div>`;
 }
 let dg=null,dgSkip=0;
@@ -1838,18 +1847,19 @@ function renderBag(){
   <div class="card"><b>소지품</b> <span style="float:right;color:#ffd86b;font-weight:700">💰 ${S.gold.toLocaleString()}</span><div class="slots six" data-slot="tray">${L.join('')}</div>${d?`<div class="dinfo"><b>${d[0]}</b><p>${d[1]}</p>${d[2]?`<div class="btns">${d[2]}</div>`:''}</div>`:''}</div>${dollCard()}`;
 }
 const stCost=()=>20*S.lvl;
+// 캐릭터 창: 위에 이름표, 그 아래 단추 셋(장비·능력치·기록), 고른 것이 아래에 나온다
+let meTab='eq';
 function renderMe(){
   const j=job(),cut=1-(1-armCut(gv('arm')))*j.def,pc=v=>(v*100).toFixed(1).replace('.0','')+'%',row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
-  $('fp').innerHTML=`<h2>🧑 캐릭터 정보 <button data-act="close">나가기</button></h2>
-  <div class="card me"><canvas id="face"></canvas><div><b style="font-size:20px;color:#ffd86b">${S.nm||'이름 없는 용사'}</b><p>Lv.${S.lvl} ${title()}<br>⚜️ ${S.pr?S.pr+'승급':S.job?'아직 승급하지 않음':`레벨 ${JOB_LV}에 전직할 수 있습니다`}${S.kwin?' · 👑 마왕을 물리친 자':''}</p>
-  <p>${S.lvl>=CMAX?'최고 레벨입니다':`경험치 ${pc(S.exp/need())} 모음`}${S.job&&S.pr<PR_MAX?`<br>다음: ${S.pr+1}승급 (레벨 ${prLv(S.pr+1)})`:''}</p></div></div>
-  ${dollCard(true)}
+  const pl=(a,b,w)=>`<div class="pl"><span>${a}</span><div>${w===undefined?'':`<i style="width:${Math.min(100,w*100)}%"></i>`}<b>${b}</b></div></div>`,ex=S.lvl>=CMAX?1:S.exp/need(),end=`<div class="cls">${meTab==='eq'?'<span>몸 밖으로 끌면 벗습니다</span>':''}<button data-act="close">닫기</button></div><div class="ftb"><div class="loc">${$('zname').textContent.replace(/ · ⛏️.*/,'')}<small>${Math.round(P.x)} : ${Math.round(P.y)}</small></div><div class="mtb"><button data-act="tobag">가방</button><button data-act="tosave">저장</button><button data-act="chars">캐릭터 변경</button></div></div>`;
+  $('fp').innerHTML=`<div class="brz" data-slot="tray"><div class="pls">${pl('이름',S.nm||'이름 없는 용사')}${pl('등급',S.pr?`${S.pr}승급 · ${PRO[S.pr].n}`:S.job?(prReady()?'승급 가능! 승급관에게 가세요':`승급 전 (레벨 ${prLv(1)}부터)`):jobReady()?'전직 가능! 전직 교관에게 가세요':`전직 전 (레벨 ${JOB_LV}부터)`)}${pl('레벨',S.lvl+(S.re?` · 환생 ${S.re}번`:''))}${pl('경험치',S.lvl>=CMAX?'최고 레벨':(ex*100).toFixed(2)+'%',ex)}${pl('직업',job().n+(S.kwin?' · 👑 마왕을 물리친 자':''))}</div>
+  <div class="mtb">${[['eq','장비'],['st','능력치'],['rc','기록']].map(([k,n])=>`<button data-act="metab" data-v="${k}" class="${meTab===k?'on':''}${k==='st'&&stLeft()?' pts':''}">${n}</button>`).join('')}</div>`
+  +(meTab==='eq'?dollCard(true)+end:meTab==='st'?`
   <div class="card"><b>능력치 올리기</b> <span style="float:right;color:${stLeft()?'#8be28b':'#b8a98a'};font-size:13px">남은 점수 ${stLeft()}점</span>
   <p>레벨이 오를 때마다 ${stGain(S.lvl+1)}점씩 받습니다. 한 능력치에 지금 ${stMax()}점까지 올릴 수 있습니다.</p>${ST_ORD.map(i=>{const v=S['st'+i],off=!stLeft()||v>=stMax()?'disabled':'';return `<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><div style="flex:1;min-width:0"><b style="font-size:14px">${STAT[i].e} ${STAT[i].n} ${v}</b><br><span style="font-size:12px;color:#cbbd9e">${STAT[i].d(+(stV(i)*100).toFixed(1))}</span></div><button data-act="stat" style="min-width:46px;min-height:42px" data-v="${i}" data-n="1" ${off} aria-label="${STAT[i].n} 1점 올리기">+1</button><button data-act="stat" style="min-width:46px;min-height:42px" data-v="${i}" data-n="10" ${off} aria-label="${STAT[i].n} 10점 올리기">+10</button></div>`}).join('')}
   <div class="btns"><button data-act="stauto" ${stLeft()?'class="on"':'disabled'}>직업에 맞게 자동으로</button><button data-act="streset" ${S.st1+S.st2+S.st3+S.st4===0||S.gold<stCost()?'disabled':''}>다시 나누기 · ${stCost().toLocaleString()}골드</button></div></div>
   <div class="card"><b>지금 능력</b><div class="stats">${row('체력',`${Math.ceil(S.hp)} / ${maxHp()}`)}${row('마나',`${Math.floor(S.mp)} / ${maxMp()}`)}${row('공격력',atk().toLocaleString())}${row('치명타 확률',pc(critV()))}${row('치명타 피해',j.cm+'배')}${row('공격 속도',`1초에 ${(1/j.cd).toFixed(1)}번`)}${row('받는 피해',(cut>=0?'-':'+')+pc(Math.abs(cut)))}${row('막을 확률',pc(shdBlock(gv('shd'))))}${row('이동 속도','+'+pc(shoV(gv('sho'))))}${row('피할 확률',pc(dodgeV()))}</div>${j.sk?`<p>${j.sk.e} 필살기 <b style="font-size:13px;color:#ffd86b">${j.sk.n}</b> · ${+(j.sk.cd*(1-ringV(4))).toFixed(1)}초마다</p>`:''}${S.job&&(known(0)||known(1))?`<p>✨ 마법: ${[0,1].filter(known).map(k=>MAGIC[S.job][k].e+' '+MAGIC[S.job][k].n).join(' · ')}</p>`:''}</div>
-  <div class="card"><b>기록</b><div class="stats one">${row('광부 레벨',`Lv.${S.mlv}${S.mlv>=MAXLV?'':` (${pc(S.mxp/mNeed())})`}`)}${row('물리친 몬스터',S.kills.toLocaleString()+'마리')}${row('들어준 의뢰',S.qc0+S.qc1+S.qc2+'번')}${row('마왕 격파',S.kwin+'번')}${row('시련의 탑',S.tw?`${S.tw}층`:'없음')}${row('환생',S.re?`${S.re}번 (능력 +${S.re*10}%)`:'없음')}${row('가진 골드',(S.gold+S.bgold).toLocaleString()+(S.bgold?` (보관 ${S.bgold.toLocaleString()})`:''))}</div><div class="btns"><button data-act="chars">👥 캐릭터 바꾸기</button></div></div>`;
-  drawFace($('face'),null,112);
+  ${end}`:`<div class="card"><b>기록</b><div class="stats one">${row('광부 레벨',`Lv.${S.mlv}${S.mlv>=MAXLV?'':` (${pc(S.mxp/mNeed())})`}`)}${row('물리친 몬스터',S.kills.toLocaleString()+'마리')}${row('들어준 의뢰',S.qc0+S.qc1+S.qc2+'번')}${row('마왕 격파',S.kwin+'번')}${row('시련의 탑',S.tw?`${S.tw}층`:'없음')}${row('환생',S.re?`${S.re}번 (능력 +${S.re*10}%)`:'없음')}${row('가진 골드',(S.gold+S.bgold).toLocaleString()+(S.bgold?` (보관 ${S.bgold.toLocaleString()})`:''))}</div></div>${end}`)+'</div>';
 }
 // 보관함: 가방 칸 이름 → 보관 칸 이름
 const BOX={gold:'bgold',potion:'bpot',ore:'bore',ingot:'bing'};
@@ -2112,6 +2122,8 @@ $('forge').addEventListener('click',e=>{
   else if(a==='back')renderForge();
   else if(a==='qtake'||a==='qdrop'||a==='qclaim')questAct(a);
   else if(/^c(new|del|back|delyes|sel|ok)$/.test(a))selAct(a,+b.dataset.v);
+  else if(a==='tosave'){closeForge();openSave()}
+  else if(a==='metab'){meTab=b.dataset.v;sel='';$('forge').scrollTop=0;renderMe()}
   else if(a==='chars'){if(mode==='hunt'&&P.last<3)return toast('싸우는 중에는 바꿀 수 없습니다. 잠시 피한 뒤 눌러 주세요');openSel()}
   else if(a==='job')pickJob(+b.dataset.v);
   else if(a==='promote')promote();

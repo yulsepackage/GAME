@@ -201,7 +201,7 @@ button.on,.big,#endGo,#intro button{border-color:#ffcf8a #7a3f10 #6a340c #efae62
     <li><b>🧍 장비</b> — 캐릭터 정보(A 키)에 내 캐릭터가 서 있습니다. 아래에 있는 「벗어 둔 장비」를 몸에 끌어다 놓으면 입고, 몸 밖으로 끌면 벗습니다. 인벤토리(I 키)에서는 장비를 누르고 「착용하기」를 누르세요.</li>
     <li><b>💬 채팅창</b> — 화면 아래 가운데에 알림이 쌓이고, 엔터 키나 입력 칸을 눌러 말을 쓸 수 있습니다. 혼자 하는 게임이라 쓴 말은 내 화면에만 보입니다.</li>
     <li><b>메뉴 버튼</b> — 🧑 캐릭터 정보(A 키), 🎒 인벤토리(I 키), 💾 저장 옮기기, 🔊 소리. 캐릭터 정보 맨 아래 「캐릭터 변경」에서 다른 캐릭터로 바꿀 수 있습니다(5명까지). 마을 📦 보관함에는 골드와 광석을 안전하게 넣어 둘 수 있습니다.</li>
-    <li><b>⛏️ 광산</b> — 먼저 마을 상점에서 광부 곡괭이(30골드)를 사서 무기 칸에 착용해야 광물이 캐집니다. Q 키나 화면의 버튼으로 무기와 곡괭이를 바꿔 듭니다. 광석 하나를 캐는 데 약 30초가 걸리고, 때릴 때마다 광부 경험치(최고 레벨 99)가 오릅니다. 오른쪽 위 작은 지도에 광석이 색깔 점으로 보입니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 광부 경험치가 10% 깎이고, 경험치가 모자라면 레벨이 내려갑니다! 10레벨 넘게 높은 광물은 캘 수 없습니다.</li>
+    <li><b>⛏️ 광산</b> — 먼저 마을 상점에서 광부 곡괭이(30골드)를 사서 무기 칸에 착용해야 광물이 캐집니다. Q 키나 화면의 버튼으로 무기와 곡괭이를 바꿔 듭니다. 광석 하나를 캐는 데 약 30초가 걸리고, 때릴 때마다 광부 경험치(최고 레벨 99)가 오릅니다. 오른쪽 위 작은 지도에 광석이 색깔 점으로 보입니다. 층마다 광물이 다르고, <b style="color:#ff7b7b">⚠️ 빨간 이름</b>(광부 레벨보다 2 이상 높은 광물)을 직접 눌러 두드리면 때릴 때마다 광부 경험치가 조금씩 깎이고, 다 떨어지면 레벨이 내려갑니다! 10레벨 넘게 높은 광물은 캘 수 없습니다.</li>
     <li><b>⚜️ 승급</b> — 레벨은 250까지 있습니다. 레벨 120부터 20레벨마다 마을의 승급관에게 가서 1승급부터 7승급까지 할 수 있습니다.</li>
     <li><b>⭐ 환생</b> — 레벨 40부터 마을의 환생 제단에서 레벨 1로 돌아가는 대신 영원히 강해질 수 있습니다. 장비와 광부 레벨은 그대로입니다.</li>
     <li><b>👑 마왕</b> — 마지막 사냥터 마왕성에서 레벨 95부터 마왕에게 도전할 수 있습니다.</li>
@@ -661,19 +661,18 @@ function gainMine(n){
     const i=ORE_LV.findIndex(l=>l-l0>=RISK&&l-S.mlv<RISK);
     toast(i>0?`⛏️ 광부 레벨 ${S.mlv}! 이제 ${ORES[i].n}(Lv.${ORE_LV[i]})도 안전하게 캘 수 있습니다`:S.mlv===MAXLV?'🏆 광부 최고 레벨 99 달성!':`⛏️ 광부 레벨 ${S.mlv} 달성!`);save()}
 }
-// 위험한 광물을 처음 두드릴 때 한 번 벌칙: 다음 레벨까지 필요한 경험치의 10%를 잃는다. 모자라면 레벨이 내려간다
-// 10레벨 넘게 높은 광물은 벌칙만 받고 튕겨 나온다. 캘 수 있으면 true
-const RISK_LOSS=.1,RISK_MAX=10;
+// 위험한 광물은 때릴 때마다 다음 레벨까지 필요한 경험치의 0.3%를 잃는다. 다 떨어지면 레벨이 내려간다
+// 10레벨 넘게 높은 광물은 깎이기만 하고 튕겨 나온다. 캘 수 있으면 true
+const RISK_LOSS=.003,RISK_MAX=10;
 function riskHit(n){
-  if(n.paid)return true;
-  sfx('bad');
-  const o=ORES[n.tier],hard=S.mlv<=1||ORE_LV[n.tier]-S.mlv>RISK_MAX,l0=S.mlv,lose=Math.round(mNeed()*RISK_LOSS);let got=Math.min(lose,S.mxp);S.mxp-=lose;
+  const o=ORES[n.tier],hard=S.mlv<=1||ORE_LV[n.tier]-S.mlv>RISK_MAX,l0=S.mlv,lose=Math.max(1,Math.round(mNeed()*RISK_LOSS));let got=Math.min(lose,S.mxp);S.mxp-=lose;
   if(S.mxp<0){if(S.mlv>1){S.mlv--;S.mxp=Math.max(0,mNeed()+S.mxp);got=lose}else S.mxp=0}
-  const t=S.mlv<l0?`광부 레벨이 ${S.mlv}(으)로 내려갔습니다`:got?`광부 경험치 ${got.toLocaleString()}을 잃었습니다`:'';
-  fl(P.x,P.y-40,S.mlv<l0?'광부 레벨 -1':got?`경험치 -${got.toLocaleString()}`:'튕겨 나감!','#ff6b6b',true);
-  if(hard){P.mark=null;P.tx=P.ty=null;toast(`${o.n}(Lv.${ORE_LV[n.tier]})은 너무 단단해서 캘 수 없습니다!${t?' '+t:''}`)}
-  else{n.paid=true;toast('⚠️ 무리한 채굴! '+t)}
-  save();return !hard;
+  const down=S.mlv<l0;if(!n.paid||down||hard)sfx('bad');
+  fl(P.x+rnd(-10,10),P.y-40,down?'광부 레벨 -1':got?`경험치 -${got.toLocaleString()}`:'튕겨 나감!','#ff6b6b',down);
+  if(down)toast(`⚠️ 무리한 채굴! 광부 레벨이 ${S.mlv}(으)로 내려갔습니다`);
+  if(hard){P.mark=null;P.tx=P.ty=null;toast(`${o.n}(Lv.${ORE_LV[n.tier]})은 너무 단단해서 캘 수 없습니다!`)}
+  else if(!n.paid)toast('⚠️ 무리한 채굴! 때릴 때마다 광부 경험치가 깎입니다');
+  n.paid=true;if(down)save();return !hard;
 }
 /* ---------- 의뢰: 0 채굴(할아버지), 1 사냥(농부), 2 대장 사냥(아이) ---------- */
 const QNAME=['할아버지','농부','아이'];
@@ -1078,7 +1077,7 @@ function update(dt){
       if(best&&!worn('pick')){P.cd=.45;const t=performance.now();if(!(t-P.pkT<6000)){P.pkT=t;fl(P.x,P.y-40,'곡괭이가 필요합니다','#ffb35c');toast(S.pick?'⛏️ 곡괭이를 무기 칸에 착용해야 캘 수 있습니다':'⛏️ 곡괭이가 없습니다. 마을 상점에서 사 오세요')}}
       else if(best){P.cd=.45;P.swing=.2;P.face=best.x<P.x?-1:1;best.hit=.12;sfx('pick');
         if(risky(best.tier)&&!riskHit(best)){hud();return}
-        {const pw=pickPow(best.tier);best.hp-=pw;if(!best.paid&&S.mlv<MAXLV){const x=Math.round(HIT_XP[best.tier]*pw);fl(best.x+rnd(-12,12),best.y-54,`+${x}`,'#ffb35c');gainMine(x);hud()}}
+        {const pw=pickPow(best.tier);best.hp-=pw;if(!risky(best.tier)&&S.mlv<MAXLV){const x=Math.round(HIT_XP[best.tier]*pw);fl(best.x+rnd(-12,12),best.y-54,`+${x}`,'#ffb35c');gainMine(x);hud()}}
         if(best.hp<=.001){nodes.splice(nodes.indexOf(best),1);sfx('ore');if(P.mark===best)P.mark=null;
           const q=Math.random()<(.25+.005*S.mlv+ringV(6))?2:1;S.ore[best.tier]+=q;
           fl(best.x,best.y-20,`${ORES[best.tier].n} 광석 +${q}`,ORES[best.tier].c);

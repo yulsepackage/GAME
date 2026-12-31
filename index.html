@@ -1078,7 +1078,7 @@ function update(dt){
         if(best.hp<=.001){nodes.splice(nodes.indexOf(best),1);sfx('ore');if(P.mark===best)P.mark=null;
           const q=Math.random()<(.25+.005*S.mlv+ringV(6))?2:1;S.ore[best.tier]+=q;
           fl(best.x,best.y-20,`${ORES[best.tier].n} 광석 +${q}`,ORES[best.tier].c);
-          for(let i=0;i<7;i++)fx.push({k:'chip',x:best.x,y:best.y-6,a:rnd(-2.8,-.3),s:rnd(50,120),c:i%2?ORES[best.tier].c:'#8a8178',t:0,d:.5});timers.push({t:15,f:()=>spawnNode(best.v)});questAdd(0,best.tier,q);log(`${ORES[best.tier].n} 광석 +${q}`);hud()}
+          for(let i=0;i<7;i++)fx.push({k:'chip',x:best.x,y:best.y-6,a:rnd(-2.8,-.3),s:rnd(50,120),c:i%2?ORES[best.tier].c:'#8a8178',t:0,d:.5});timers.push({t:15,f:()=>spawnNode(best.v)});questAdd(0,best.tier,q);log(`${ORES[best.tier].n} 광석 +${q}`);hud();if(winOn&&!dg)renderWin()}
       }
     }
   }
@@ -1731,7 +1731,7 @@ const icoIng=t=>`<svg viewBox="0 0 32 32"><path d="M3 25 7 14H25L29 25Z" fill="$
 const icoRing=i=>`<svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8.5" fill="none" stroke="#2a2030" stroke-width="6"/><circle cx="16" cy="19" r="8.5" fill="none" stroke="#ffd23f" stroke-width="3.6"/><circle cx="16" cy="8" r="4.6" fill="${RINGS[i].c}" stroke="#2a2030" stroke-width="1.5"/></svg>`;
 const num=n=>n>=1e8?Math.floor(n/1e7)/10+'억':n>=1e5?Math.floor(n/1e3)/10+'만':n.toLocaleString();
 let winOn='',sel='';
-function openWin(k){if(mg||endOn)return;$('forge').className=k==='box'||k==='tower'?'':k==='me'?'side lf':'side';if(k==='tower')twSel=0;winOn=k;sel='';forgeOpen=true;P.tx=P.ty=null;drag=false;for(const x in keys)keys[x]=false;$('forge').hidden=false;$('forge').scrollTop=0;renderWin()}
+function openWin(k){if(mg||endOn)return;$('forge').className=k==='box'||k==='tower'?'':k==='me'?'side lf':'side';if(k==='tower')twSel=0;winOn=k;sel='';forgeOpen=true;if(mode!=='mine')P.tx=P.ty=null;drag=false;for(const x in keys)keys[x]=false;$('forge').hidden=false;$('forge').scrollTop=0;renderWin()}
 const renderWin=()=>winOn==='bag'?(renderBag(),fitWin()):winOn==='me'?(renderMe(),fitWin()):winOn==='tower'?renderTower():renderBox();
 let twSel=0;
 function renderTower(){
@@ -2225,7 +2225,7 @@ let lastT=0,hudT=0,saveT=0;
 function frame(t){
   const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
   if(mg)updateMg(dt);
-  else if(!forgeOpen&&$('intro').hidden){update(dt);hudT+=dt;if(hudT>.2){hudT=0;hud()}saveT+=dt;if(saveT>5){saveT=0;save()}}
+  else if((!forgeOpen||(mode==='mine'&&!endOn))&&$('intro').hidden){update(dt);hudT+=dt;if(hudT>.2){hudT=0;hud()}saveT+=dt;if(saveT>5){saveT=0;save()}}
   if(endOn)drawEnding(dt);else draw();skillBtn();music();requestAnimationFrame(frame);
 }
 function start(d){
